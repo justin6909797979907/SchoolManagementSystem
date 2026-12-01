@@ -1,6 +1,10 @@
 RewriteEngine On
 
+RewriteBase /SchoolManagementSystem/Modules/laboratory/
+
+# Allow existing files and folders
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 
+# Redirect application routes to index.php
 RewriteRule ^(.*)$ index.php [QSA,L]

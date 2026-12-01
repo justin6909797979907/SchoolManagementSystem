@@ -45,7 +45,7 @@
                         </div>
 
                         <div class="summary-value">
-                            <span class="count" data-count="3">0</span> Schedules
+                            <span class="count" data-count="0">0</span> Schedules
                         </div>
                     </div>
 
@@ -118,7 +118,7 @@
                         </div>
 
                         <div class="summary-value">
-                            <span class="count" data-count="10">0</span> Users
+                            <span class="count" data-count="2">0</span> Users
                         </div>
                     </div>
 

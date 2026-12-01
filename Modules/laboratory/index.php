@@ -4,6 +4,22 @@ error_reporting(E_ALL);
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 
+register_shutdown_function(function () {
+    $error = error_get_last();
+
+    if ($error !== null && in_array($error['type'], [
+        E_ERROR,
+        E_PARSE,
+        E_CORE_ERROR,
+        E_COMPILE_ERROR
+    ])) {
+        echo "<pre style='background:#ffe5e5;color:#900;padding:15px;'>";
+        echo "FATAL ERROR:\n";
+        print_r($error);
+        echo "</pre>";
+    }
+});
+
 // Your PHP code starts here
 
 require_once __DIR__ . '/config/config.php';
@@ -43,6 +59,85 @@ switch ($segments[0] ?? '') {
         }
 
         break;
+
+
+
+    // Authentication routes
+    case 'login':
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+            require_once __DIR__ . '/app/controllers/AuthController.php';
+
+            $controller = new AuthController();
+            $controller->login();
+        } else {
+
+            require_once __DIR__ . '/app/views/auth/login.php';
+        }
+
+        break;
+
+
+    // Logout route
+    case 'logout':
+
+        require_once __DIR__ . '/app/controllers/AuthController.php';
+
+        $controller = new AuthController();
+        $controller->logout();
+
+        break;
+
+
+    // USER MANAGEMENT ROUTES
+    case 'users':
+
+        require_once __DIR__ . '/app/controllers/UserController.php';
+
+        $controller = new UserController();
+
+        if (!isset($segments[1])) {
+
+            // GET /users
+            $controller->index();
+        } elseif ($segments[1] === 'create') {
+
+            // GET /users/create
+            $controller->create();
+        } elseif ($segments[1] === 'store') {
+
+            // POST /users/store
+            $controller->store();
+        } elseif ($segments[1] === 'edit' && isset($segments[2])) {
+
+            // GET /users/edit/{id}
+            $controller->edit($segments[2]);
+        } elseif ($segments[1] === 'update' && isset($segments[2])) {
+
+            // POST /users/update/{id}
+            $controller->update($segments[2]);
+        } elseif ($segments[1] === 'deactivate' && isset($segments[2])) {
+
+            // POST /users/deactivate/{id}
+            $controller->deactivate($segments[2]);
+        } elseif ($segments[1] === 'activate' && isset($segments[2])) {
+
+            // POST /users/activate/{id}
+            $controller->activate($segments[2]);
+        } elseif ($segments[1] === 'delete' && isset($segments[2])) {
+
+            // POST /users/delete/{id}
+            $controller->delete($segments[2]);
+        } else {
+
+            http_response_code(404);
+            require_once __DIR__ . '/app/views/errors/404.php';
+        }
+
+        break;
+
+
 
     case 'settings':
 
