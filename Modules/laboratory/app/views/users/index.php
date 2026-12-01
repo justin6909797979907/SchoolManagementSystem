@@ -33,11 +33,13 @@ function userEscape($value)
                 </div>
 
                 <div class="d-flex gap-2">
-                    <a href="<?= BASE_URL ?>/users/create"
-                        class="btn btn-primary btn-sm">
+
+                    <button type="button" class="btn btn-primary btn-sm"
+                        data-bs-toggle="modal" data-bs-target="#createUserModal">
                         <i class="fas fa-plus me-1"></i>
                         Create New
-                    </a>
+                    </button>
+
                 </div>
             </div>
 
@@ -129,13 +131,40 @@ function userEscape($value)
                                             <ul class="dropdown-menu">
 
                                                 <!-- EDIT -->
+
                                                 <li>
-                                                    <a href="<?= BASE_URL ?>/users/edit/<?= (int) $user['id'] ?>"
-                                                        class="dropdown-item">
+                                                    <button type="button"
+                                                        class="dropdown-item editUserBtn"
+                                                        data-id="<?= (int) $user['id'] ?>"
+                                                        data-employee-id="<?= htmlspecialchars($user['employee_id'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                                        data-full-name="<?= htmlspecialchars($user['full_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                                        data-username="<?= htmlspecialchars($user['username'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                                        data-email="<?= htmlspecialchars($user['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                                        data-role="<?= htmlspecialchars($user['role'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+
                                                         <i class="fas fa-edit me-2"></i>
                                                         Edit
-                                                    </a>
+                                                    </button>
                                                 </li>
+
+                                                <li>
+                                                    <button type="button"
+                                                        class="dropdown-item viewUserBtn"
+                                                        data-id="<?= (int) $user['id'] ?>"
+                                                        data-employee-id="<?= userEscape($user['employee_id']) ?>"
+                                                        data-full-name="<?= userEscape($user['full_name']) ?>"
+                                                        data-username="<?= userEscape($user['username']) ?>"
+                                                        data-email="<?= userEscape($user['email']) ?>"
+                                                        data-role="<?= userEscape($user['role']) ?>"
+                                                        data-status="<?= (int) $user['is_active'] === 1 ? 'Active' : 'Inactive' ?>"
+                                                        data-last-login="<?= userEscape($user['last_login'] ?: 'Never') ?>"
+                                                        data-created-at="<?= userEscape($user['created_at'] ?? 'N/A') ?>">
+
+                                                        <i class="fas fa-eye me-2"></i>
+                                                        View
+                                                    </button>
+                                                </li>
+
 
                                                 <li>
                                                     <hr class="dropdown-divider">
@@ -231,6 +260,10 @@ function userEscape($value)
     </div>
 </main>
 
+<?php require __DIR__ . '/create.php'; ?>
+<?php require __DIR__ . '/edit.php'; ?>
+<?php require __DIR__ . '/view.php'; ?>
+
 <script>
     $(document).ready(function() {
         $('#usersTable').DataTable({
@@ -242,5 +275,11 @@ function userEscape($value)
         });
     });
 </script>
+
+<script>
+    const BASE_URL = "<?= BASE_URL ?>";
+</script>
+
+<script src="<?= BASE_URL ?>/js/user.js"></script>
 
 <?php include __DIR__ . '/../includes/footer.php'; ?>

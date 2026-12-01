@@ -1,3 +1,10 @@
+<?php
+echo '<pre style="color:red; background:white; padding:10px;">';
+echo 'ROLE: ';
+var_dump($_SESSION['role'] ?? 'NOT FOUND');
+echo '</pre>';
+?>
+
 <aside class="sidebar">
     <div class="school-logo">
         <img src="<?= BASE_URL ?>/assets/bcp-logo.png" alt="School Logo">
@@ -16,6 +23,7 @@
     <h2>Laboratory</h2>
     <div id="accordionSidebar">
         <div><a href="<?= BASE_URL ?>" class="menu-link <?php echo CURRENT_URI == 'laboratory' ? "active" :  "" ?>">Dashboard</a></div>
+
 
         <!-- Laboratories -->
         <div class="nav-item">
@@ -336,6 +344,18 @@
         <!-- <div><a href="" class="menu-link">Users</a></div> -->
         <a href="<?= BASE_URL ?>/schedule" class="dropdown-item menu-link small fw-light <?php echo CURRENT_URI == 'schedule' ? "active" :  "" ?>">Schedule</a>
 
+        <?php if (
+            strtolower($_SESSION['role'] ?? $_SESSION['user_role'] ?? '') === 'administrator'
+        ): ?>
+            <a href="<?= BASE_URL ?>/activity-logs"
+                class="dropdown-item menu-link small fw-light <?php echo CURRENT_URI == 'activity-logs' ? "active" : "" ?>">
+
+                <!-- <i class="bi bi-clock-history"></i> -->
+                <span>Activity Logs</span>
+            </a>
+
+        <?php endif; ?>
+
 
         <!-- <div class="text-white py-2 px-3 rounded shadow-sm w-100">Reports:</div>
         <div><a href="<?= BASE_URL ?>/approval-decision-support" class="menu-link">Approval Decision Support</a></div>
@@ -376,6 +396,33 @@
     </div>
 
     <div><a href="<?= BASE_URL ?>/settings" class="menu-link">Settings</a></div>
+
+
+    <?php
+    $sidebarRole = strtolower(trim(
+        $_SESSION['user_role'] ?? $_SESSION['role'] ?? ''
+    ));
+    ?>
+
+    <?php if ($sidebarRole === 'administrator'): ?>
+
+        <div class="nav-item">
+            <a href="<?= BASE_URL ?>/users" class="menu-link">
+                User Management
+            </a>
+        </div>
+
+        <!-- <div class="nav-item">
+            <a href="<?= BASE_URL ?>/users"
+                class="menu-link <?= strpos($_SERVER['REQUEST_URI'], '/users') !== false ? 'active' : '' ?>">
+                User Management
+            </a>
+        </div> -->
+
+
+    <?php endif; ?>
+
+
 
     <div>
         <a href="<?= BASE_URL ?>/logout"

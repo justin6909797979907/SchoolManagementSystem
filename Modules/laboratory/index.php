@@ -138,6 +138,40 @@ switch ($segments[0] ?? '') {
         break;
 
 
+    case 'activity-logs':
+
+        require_once __DIR__ . '/app/controllers/ActivityLogController.php';
+
+        $controller = new ActivityLogController();
+
+        if (!isset($segments[1])) {
+
+            // GET /activity-logs
+            $controller->index();
+        } elseif ($segments[1] === 'data') {
+
+            // GET /activity-logs/data
+            $controller->data();
+        } elseif ($segments[1] === 'view' && isset($segments[2])) {
+
+            // GET /activity-logs/view/{id}
+            $controller->view($segments[2]);
+        } elseif ($segments[1] === 'delete') {
+
+            // POST /activity-logs/delete
+            $controller->delete();
+        } elseif ($segments[1] === 'export') {
+
+            // GET /activity-logs/export
+            $controller->export();
+        } else {
+
+            http_response_code(404);
+            require_once __DIR__ . '/app/views/errors/404.php';
+        }
+
+        break;
+
 
     case 'settings':
 

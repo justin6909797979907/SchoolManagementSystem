@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/../helpers/activity_log.php';
 require_once __DIR__ . '/../models/PsyInventory.php';
 
 class PsychoInvController
@@ -47,6 +48,13 @@ class PsychoInvController
 
         try {
             $inventory->create($data);
+
+            logActivity(
+                'Psychology Inventory',
+                'CREATE',
+                'Added new equipment: ' . $data['item_name'] .
+                    ' (Serial Number: ' . $data['serial_number'] . ')'
+            );
 
             header("Location: " . BASE_URL . "/psycho-inventory");
             exit;
@@ -107,6 +115,13 @@ class PsychoInvController
         try {
             $inventory->update($data);
 
+            logActivity(
+                'Psychology Inventory',
+                'UPDATE',
+                'Updated equipment: ' . $data['item_name'] .
+                    ' (Serial Number: ' . $data['serial_number'] . ')'
+            );
+
             header("Location: " . BASE_URL . "/psycho-inventory");
             exit;
         } catch (PDOException $e) {
@@ -131,7 +146,19 @@ class PsychoInvController
     public function deactivate($id)
     {
         $inventory = new PsyInventory();
-        $inventory->deactivate((int) $id);
+        $id = (int) $id;
+
+        $item = $inventory->getById($id);
+
+        $inventory->deactivate($id);
+
+        logActivity(
+            'Psychology Inventory',
+            'ARCHIVE',
+            'Archived equipment: ' .
+                ($item['item_name'] ?? 'Unknown Equipment') .
+                ' (ID: ' . $id . ')'
+        );
 
         header("Location: " . BASE_URL . "/psycho-inventory");
         exit;
@@ -141,7 +168,19 @@ class PsychoInvController
     public function activate($id)
     {
         $inventory = new PsyInventory();
-        $inventory->activate((int) $id);
+        $id = (int) $id;
+
+        $item = $inventory->getById($id);
+
+        $inventory->activate($id);
+
+        logActivity(
+            'Psychology Inventory',
+            'RESTORE',
+            'Restored equipment: ' .
+                ($item['item_name'] ?? 'Unknown Equipment') .
+                ' (ID: ' . $id . ')'
+        );
 
         header("Location: " . BASE_URL . "/psycho-inventory/inactive");
         exit;

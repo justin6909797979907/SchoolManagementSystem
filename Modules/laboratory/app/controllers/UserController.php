@@ -1,5 +1,5 @@
 <?php
-
+require_once __DIR__ . '/../helpers/activity_log.php';
 require_once __DIR__ . '/../models/User.php';
 
 class UserController
@@ -172,6 +172,7 @@ class UserController
     }
 
 
+
     // SAVE NEW USER
     // URL: POST /users/store
     public function store()
@@ -193,36 +194,51 @@ class UserController
             'role' => $_POST['role'] ?? ''
         ];
 
+        $confirmPassword = $_POST['confirm_password'] ?? '';
+
+        // Validate user information
         $errors = $this->validateUser($data);
 
+        // Validate password
         if (strlen($data['password']) < 8) {
             $errors[] = 'Password must contain at least 8 characters.';
         }
 
-        if (!empty($errors)) {
-            $_SESSION['user_errors'] = $errors;
-            $_SESSION['user_old'] = $data;
-
-            $this->redirect('/create');
+        if ($data['password'] !== $confirmPassword) {
+            $errors[] = 'Password and confirm password do not match.';
         }
 
-        if ($this->user->create($data)) {
-
-            $this->setFlash(
-                'success',
-                'User account created successfully.'
-            );
-
+        // If validation fails, return to User Management
+        if (!empty($errors)) {
+            $this->setFlash('danger', implode(' ', $errors));
             $this->redirect();
         }
 
-        $this->setFlash(
-            'error',
-            'Unable to create user account.'
-        );
+        try {
+            if ($this->user->create($data)) {
+                $this->setFlash(
+                    'success',
+                    'User account created successfully.'
+                );
+            } else {
+                $this->setFlash(
+                    'danger',
+                    'Unable to create user account. Please try again.'
+                );
+            }
+        } catch (PDOException $e) {
+            error_log('User creation error: ' . $e->getMessage());
 
-        $this->redirect('/create');
+            $this->setFlash(
+                'danger',
+                'A database error occurred while creating the user account.'
+            );
+        }
+
+        // Always return to User Management
+        $this->redirect();
     }
+
 
 
     // DISPLAY EDIT USER FORM

@@ -12,8 +12,7 @@ class User
         $this->conn = Database::connect();
     }
 
-
-    // GET ALL USERS
+    // GET ACTIVE USERS
     public function getAll()
     {
         $sql = "SELECT
@@ -28,6 +27,31 @@ class User
                     last_login,
                     created_at
                 FROM {$this->table}
+                WHERE is_active = 1
+                ORDER BY created_at DESC";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // GET INACTIVE USERS
+    public function getInactiveUsers()
+    {
+        $sql = "SELECT
+                    id,
+                    employee_id,
+                    full_name,
+                    username,
+                    email,
+                    role,
+                    profile_picture,
+                    is_active,
+                    last_login,
+                    created_at
+                FROM {$this->table}
+                WHERE is_active = 0
                 ORDER BY created_at DESC";
 
         $stmt = $this->conn->prepare($sql);
@@ -45,7 +69,7 @@ class User
                 LIMIT 1";
 
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute([':id' => $id]);
+        $stmt->execute([':id' => (int) $id]);
 
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
@@ -66,7 +90,7 @@ class User
         $params = [':username' => $username];
 
         if ($excludeId !== null) {
-            $params[':exclude_id'] = $excludeId;
+            $params[':exclude_id'] = (int) $excludeId;
         }
 
         $stmt->execute($params);
@@ -90,7 +114,7 @@ class User
         $params = [':email' => $email];
 
         if ($excludeId !== null) {
-            $params[':exclude_id'] = $excludeId;
+            $params[':exclude_id'] = (int) $excludeId;
         }
 
         $stmt->execute($params);
@@ -119,50 +143,72 @@ class User
                     :email,
                     :password,
                     :role,
-                    :is_active
+                    1
                 )";
 
         $stmt = $this->conn->prepare($sql);
 
         return $stmt->execute([
-            ':employee_id' => $data['employee_id'] ?: null,
-            ':full_name'   => $data['full_name'],
-            ':username'    => $data['username'],
-            ':email'       => $data['email'],
-            ':password'    => password_hash(
+            ':employee_id' => !empty($data['employee_id'])
+                ? trim($data['employee_id'])
+                : null,
+
+            ':full_name' => trim($data['full_name']),
+            ':username' => trim($data['username']),
+            ':email' => trim($data['email']),
+
+            ':password' => password_hash(
                 $data['password'],
                 PASSWORD_DEFAULT
             ),
-            ':role'        => $data['role'],
-            ':is_active'   => 1
+
+            ':role' => $data['role']
         ]);
     }
 
     // UPDATE USER
+    // If password is empty, the existing password remains unchanged.
     public function update($id, $data)
     {
+        $params = [
+            ':id' => (int) $id,
+
+            ':employee_id' => !empty($data['employee_id'])
+                ? trim($data['employee_id'])
+                : null,
+
+            ':full_name' => trim($data['full_name']),
+            ':username' => trim($data['username']),
+            ':email' => trim($data['email']),
+            ':role' => $data['role']
+        ];
+
         $sql = "UPDATE {$this->table}
                 SET
                     employee_id = :employee_id,
                     full_name = :full_name,
                     username = :username,
                     email = :email,
-                    role = :role
-                WHERE id = :id";
+                    role = :role";
+
+        // Update password only when a new password is provided.
+        if (!empty($data['password'])) {
+            $sql .= ", password = :password";
+
+            $params[':password'] = password_hash(
+                $data['password'],
+                PASSWORD_DEFAULT
+            );
+        }
+
+        $sql .= " WHERE id = :id";
 
         $stmt = $this->conn->prepare($sql);
 
-        return $stmt->execute([
-            ':employee_id' => $data['employee_id'] ?: null,
-            ':full_name'   => $data['full_name'],
-            ':username'    => $data['username'],
-            ':email'       => $data['email'],
-            ':role'        => $data['role'],
-            ':id'          => $id
-        ]);
+        return $stmt->execute($params);
     }
 
-    // UPDATE USER PASSWORD
+    // UPDATE USER PASSWORD SEPARATELY
     public function updatePassword($id, $password)
     {
         $sql = "UPDATE {$this->table}
@@ -176,7 +222,7 @@ class User
                 $password,
                 PASSWORD_DEFAULT
             ),
-            ':id' => $id
+            ':id' => (int) $id
         ]);
     }
 
@@ -189,7 +235,7 @@ class User
 
         $stmt = $this->conn->prepare($sql);
 
-        return $stmt->execute([':id' => $id]);
+        return $stmt->execute([':id' => (int) $id]);
     }
 
     // ACTIVATE USER
@@ -201,7 +247,7 @@ class User
 
         $stmt = $this->conn->prepare($sql);
 
-        return $stmt->execute([':id' => $id]);
+        return $stmt->execute([':id' => (int) $id]);
     }
 
     // DELETE USER PERMANENTLY
@@ -212,6 +258,6 @@ class User
 
         $stmt = $this->conn->prepare($sql);
 
-        return $stmt->execute([':id' => $id]);
+        return $stmt->execute([':id' => (int) $id]);
     }
 }
