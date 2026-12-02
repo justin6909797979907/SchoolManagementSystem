@@ -353,6 +353,21 @@ class UserController
         $this->redirect('/edit/' . $id);
     }
 
+    // DISPLAY INACTIVE USERS
+    public function indexInactive()
+    {
+        // Verify administrator access and account status.
+        $this->requireAdmin();
+
+        // Retrieve inactive users.
+        $users = $this->user->getInactiveUsers();
+
+        // Generate CSRF token.
+        $csrfToken = $this->generateCsrfToken();
+
+        // Load inactive users page.
+        require __DIR__ . '/../views/users/inactive.php';
+    }
 
     // DEACTIVATE USER
     // URL: POST /users/deactivate/{id}
@@ -373,6 +388,7 @@ class UserController
             $this->redirect();
         }
 
+        // Prevent administrator from deactivating their own account.
         if ((int) $id === (int) $_SESSION['user_id']) {
             $this->setFlash(
                 'error',
@@ -389,12 +405,18 @@ class UserController
             $this->redirect();
         }
 
+        if ((int) $user['is_active'] === 0) {
+            $this->setFlash('error', 'This account is already inactive.');
+            $this->redirect();
+        }
+
         if ($this->user->deactivate($id)) {
-            $this->setFlash('success', 'User account deactivated.');
+            $this->setFlash('success', 'User account deactivated successfully.');
         } else {
             $this->setFlash('error', 'Unable to deactivate account.');
         }
 
+        // Return to Active Users.
         $this->redirect();
     }
 

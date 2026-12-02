@@ -34,6 +34,14 @@ function userEscape($value)
 
                 <div class="d-flex gap-2">
 
+                    <!-- INACTIVE USERS -->
+                    <a href="<?= BASE_URL ?>/users/inactive"
+                        class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-user-slash me-1"></i>
+                        Inactive Users
+                    </a>
+
+                    <!-- CREATE USER -->
                     <button type="button" class="btn btn-primary btn-sm"
                         data-bs-toggle="modal" data-bs-target="#createUserModal">
                         <i class="fas fa-plus me-1"></i>

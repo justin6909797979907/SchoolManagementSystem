@@ -101,6 +101,10 @@ switch ($segments[0] ?? '') {
 
             // GET /users
             $controller->index();
+        } elseif ($segments[1] === 'inactive') {
+
+            // GET /users/inactive
+            $controller->indexInactive();
         } elseif ($segments[1] === 'create') {
 
             // GET /users/create
