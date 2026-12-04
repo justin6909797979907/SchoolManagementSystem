@@ -20,7 +20,10 @@ register_shutdown_function(function () {
     }
 });
 
-// Your PHP code starts here
+//for profile and name
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once __DIR__ . '/config/config.php';
 

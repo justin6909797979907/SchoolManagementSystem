@@ -14,11 +14,27 @@ echo '</pre>';
         </div>
     </div>
 
+
+    <?php
+    $sidebarName = $_SESSION['user_name'] ?? 'Guest User';
+    $sidebarInitial = strtoupper(substr(trim($sidebarName), 0, 1));
+    $sidebarUserId = $_SESSION['user_id'] ?? 'N/A';
+    ?>
+
     <div class="sidebar-header">
-        <div class="user-avatar">J</div>
-        <h1>Justin</h1>
-        <p class="user-id">ID1017</p>
+        <div class="user-avatar">
+            <?= htmlspecialchars($sidebarInitial, ENT_QUOTES, 'UTF-8'); ?>
+        </div>
+
+        <h1>
+            <?= htmlspecialchars($sidebarName, ENT_QUOTES, 'UTF-8'); ?>
+        </h1>
+
+        <p class="user-id">
+            ID<?= htmlspecialchars((string)$sidebarUserId, ENT_QUOTES, 'UTF-8'); ?>
+        </p>
     </div>
+
 
     <h2>Laboratory</h2>
     <div id="accordionSidebar">
