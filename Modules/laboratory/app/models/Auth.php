@@ -84,6 +84,65 @@ class Auth
     }
 
 
+    /**
+     * Increment failed login attempts
+     */
+    public function incrementFailedLoginAttempts($userId)
+    {
+        $sql = "UPDATE lab_users
+            SET failed_login_attempts = failed_login_attempts + 1
+            WHERE id = :id";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':id' => $userId]);
+
+        return $this->getFailedLoginAttempts($userId);
+    }
+
+    /**
+     * Get failed login attempt information
+     */
+    public function getFailedLoginAttempts($userId)
+    {
+        $sql = "SELECT failed_login_attempts,
+                   failed_login_notified_at
+            FROM lab_users
+            WHERE id = :id
+            LIMIT 1";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':id' => $userId]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Mark email notification as sent
+     */
+    public function markFailedLoginNotificationSent($userId)
+    {
+        $sql = "UPDATE lab_users
+            SET failed_login_notified_at = NOW()
+            WHERE id = :id";
+
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([':id' => $userId]);
+    }
+
+    /**
+     * Reset failed login attempts after successful login
+     */
+    public function resetFailedLoginAttempts($userId)
+    {
+        $sql = "UPDATE lab_users
+            SET failed_login_attempts = 0,
+                failed_login_notified_at = NULL
+            WHERE id = :id";
+
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([':id' => $userId]);
+    }
+
     public function logout()
     {
         if (session_status() === PHP_SESSION_NONE) {

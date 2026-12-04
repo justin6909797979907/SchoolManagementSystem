@@ -14,6 +14,7 @@ class AuthController
     /**
      * Process login
      */
+
     public function login()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -21,12 +22,13 @@ class AuthController
             exit;
         }
 
+        require_once __DIR__ . '/../helpers/MailHelper.php';
+
         $username = trim($_POST['username'] ?? '');
         $password = $_POST['password'] ?? '';
 
-        // Validate required fields
+        // Validate empty fields
         if ($username === '' || $password === '') {
-
             $_SESSION['login_error'] =
                 "Please enter your username and password.";
 
@@ -36,17 +38,58 @@ class AuthController
             exit;
         }
 
-        // Find user
+        // Find account
         $user = $this->auth->findByUsername($username);
 
-        // Check account and password
-        if (
-            !$user ||
-            !$this->auth->verifyPassword(
-                $password,
-                $user['password']
-            )
-        ) {
+        // Account does not exist
+        if (!$user) {
+            $_SESSION['login_error'] =
+                "Invalid username or password.";
+
+            $_SESSION['old_username'] = $username;
+
+            header("Location: " . BASE_URL . "/login");
+            exit;
+        }
+
+        // Check inactive account
+        if ((int) $user['is_active'] !== 1) {
+            $_SESSION['login_error'] =
+                "Your account is inactive. Please contact the administrator.";
+
+            $_SESSION['old_username'] = $username;
+
+            header("Location: " . BASE_URL . "/login");
+            exit;
+        }
+
+        // Verify password
+        if (!$this->auth->verifyPassword(
+            $password,
+            $user['password']
+        )) {
+
+            // Increase failed login attempts
+            $attemptData =
+                $this->auth->incrementFailedLoginAttempts($user['id']);
+
+            $attempts = (int) $attemptData['failed_login_attempts'];
+
+            // Send email after 3 failed attempts
+            if (
+                $attempts >= 3 &&
+                empty($attemptData['failed_login_notified_at'])
+            ) {
+
+                $emailSent = sendFailedLoginNotification($user);
+
+                // Record notification only when email succeeds
+                if ($emailSent) {
+                    $this->auth->markFailedLoginNotificationSent(
+                        $user['id']
+                    );
+                }
+            }
 
             $_SESSION['login_error'] =
                 "Invalid username or password.";
@@ -57,22 +100,12 @@ class AuthController
             exit;
         }
 
-        // Check account status
-        if ((int) $user['is_active'] !== 1) {
+        // Successful login: reset failed attempts
+        $this->auth->resetFailedLoginAttempts($user['id']);
 
-            $_SESSION['login_error'] =
-                "Your account is inactive. Please contact the administrator.";
-
-            $_SESSION['old_username'] = $username;
-
-            header("Location: " . BASE_URL . "/login");
-            exit;
-        }
-
-        // Regenerate session ID after successful authentication
+        // Regenerate session
         session_regenerate_id(true);
 
-        // Store authenticated user information
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user_name'] = $user['full_name'];
         $_SESSION['username'] = $user['username'];
@@ -82,10 +115,10 @@ class AuthController
         // Update last login
         $this->auth->updateLastLogin($user['id']);
 
-        // Redirect to dashboard
-        header("Location: " . BASE_URL . "");
+        header("Location: " . BASE_URL);
         exit;
     }
+
 
     /**
      * Logout
