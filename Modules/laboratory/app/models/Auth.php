@@ -143,6 +143,205 @@ class Auth
         return $stmt->execute([':id' => $userId]);
     }
 
+
+    /**
+     * Find an active user by registered email
+     */
+    public function findActiveUserByEmail($email)
+    {
+        try {
+            $sql = "SELECT
+                    id,
+                    full_name,
+                    username,
+                    email,
+                    is_active
+                FROM lab_users
+                WHERE TRIM(email) = :email
+                AND is_active = 1
+                LIMIT 1";
+
+            $stmt = $this->conn->prepare($sql);
+
+            $stmt->execute([
+                ':email' => trim($email)
+            ]);
+
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            error_log(
+                "PASSWORD RESET: Email lookup " .
+                    ($user ? "SUCCESS" : "NO ACTIVE ACCOUNT FOUND")
+            );
+
+            return $user;
+        } catch (PDOException $e) {
+            error_log(
+                "PASSWORD RESET EMAIL LOOKUP ERROR: " .
+                    $e->getMessage()
+            );
+
+            return false;
+        }
+    }
+
+    /**
+     * Invalidate previous unused reset tokens
+     */
+    public function invalidateOldResetTokens($userId)
+    {
+        $sql = "UPDATE lab_password_resets
+            SET used_at = NOW()
+            WHERE user_id = :user_id
+            AND used_at IS NULL";
+
+        $stmt = $this->conn->prepare($sql);
+
+        return $stmt->execute([
+            ':user_id' => $userId
+        ]);
+    }
+
+    /**
+     * Create password reset request
+     */
+    public function createPasswordReset($userId, $tokenHash)
+    {
+        try {
+            $sql = "INSERT INTO lab_password_resets
+                (user_id, token_hash, expires_at)
+                VALUES
+                (:user_id, :token_hash,
+                 DATE_ADD(NOW(), INTERVAL 30 MINUTE))";
+
+            $stmt = $this->conn->prepare($sql);
+
+            $result = $stmt->execute([
+                ':user_id' => $userId,
+                ':token_hash' => $tokenHash
+            ]);
+
+            error_log(
+                "PASSWORD RESET: Token insertion " .
+                    ($result ? "SUCCESS" : "FAILED")
+            );
+
+            return $result;
+        } catch (PDOException $e) {
+            error_log(
+                "PASSWORD RESET INSERT ERROR: " .
+                    $e->getMessage()
+            );
+
+            return false;
+        }
+    }
+
+    /**
+     * Find valid password reset token
+     */
+    public function findValidResetToken($tokenHash)
+    {
+        $sql = "SELECT
+                pr.id AS reset_id,
+                pr.user_id,
+                u.email,
+                u.full_name
+            FROM lab_password_resets pr
+            INNER JOIN lab_users u
+                ON u.id = pr.user_id
+            WHERE pr.token_hash = :token_hash
+            AND pr.expires_at > NOW()
+            AND pr.used_at IS NULL
+            AND u.is_active = 1
+            LIMIT 1";
+
+        $stmt = $this->conn->prepare($sql);
+
+        $stmt->execute([
+            ':token_hash' => $tokenHash
+        ]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Update password and consume reset token atomically
+     */
+    public function resetPassword($resetId, $userId, $hashedPassword)
+    {
+        try {
+
+            $this->conn->beginTransaction();
+
+            // Lock and validate reset token
+            $sql = "SELECT id
+                FROM lab_password_resets
+                WHERE id = :reset_id
+                AND user_id = :user_id
+                AND expires_at > NOW()
+                AND used_at IS NULL
+                FOR UPDATE";
+
+            $stmt = $this->conn->prepare($sql);
+
+            $stmt->execute([
+                ':reset_id' => $resetId,
+                ':user_id' => $userId
+            ]);
+
+            if (!$stmt->fetch(PDO::FETCH_ASSOC)) {
+                $this->conn->rollBack();
+                return false;
+            }
+
+            // Update password
+            $sql = "UPDATE lab_users
+                SET password = :password
+                WHERE id = :user_id
+                AND is_active = 1";
+
+            $stmt = $this->conn->prepare($sql);
+
+            $stmt->execute([
+                ':password' => $hashedPassword,
+                ':user_id' => $userId
+            ]);
+
+            if ($stmt->rowCount() !== 1) {
+                $this->conn->rollBack();
+                return false;
+            }
+
+            // Mark token as used
+            $sql = "UPDATE lab_password_resets
+                SET used_at = NOW()
+                WHERE id = :reset_id";
+
+            $stmt = $this->conn->prepare($sql);
+
+            $stmt->execute([
+                ':reset_id' => $resetId
+            ]);
+
+            // Invalidate any other outstanding tokens
+            $this->invalidateOldResetTokens($userId);
+
+            $this->conn->commit();
+
+            return true;
+        } catch (PDOException $e) {
+
+            if ($this->conn->inTransaction()) {
+                $this->conn->rollBack();
+            }
+
+            error_log("Password reset error: " . $e->getMessage());
+
+            return false;
+        }
+    }
+
     public function logout()
     {
         if (session_status() === PHP_SESSION_NONE) {

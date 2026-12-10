@@ -522,3 +522,53 @@ body {
     color: #1b3270;
     text-decoration: underline;
 }
+
+
+/* ========================================
+   PASSWORD RESET SUCCESS MESSAGE
+======================================== */
+
+.login-success {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 15px;
+    margin-bottom: 20px;
+    background: #e8f7ee;
+    border: 1px solid #b7e4c7;
+    border-radius: 7px;
+    color: #176b3a;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.login-success i {
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+/* ========================================
+   PASSWORD HINT
+======================================== */
+
+.password-hint {
+    color: #777;
+    font-size: 12px;
+    margin-top: -10px;
+    margin-bottom: 20px;
+}
+
+/* ========================================
+   FOOTER LINKS
+======================================== */
+
+.login-footer a {
+    color: #25428d;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.login-footer a:hover {
+    text-decoration: underline;
+}

@@ -7,12 +7,15 @@ ini_set('display_startup_errors', '1');
 register_shutdown_function(function () {
     $error = error_get_last();
 
-    if ($error !== null && in_array($error['type'], [
-        E_ERROR,
-        E_PARSE,
-        E_CORE_ERROR,
-        E_COMPILE_ERROR
-    ])) {
+    if (
+        $error !== null &&
+        in_array($error['type'], [
+            E_ERROR,
+            E_PARSE,
+            E_CORE_ERROR,
+            E_COMPILE_ERROR
+        ])
+    ) {
         echo "<pre style='background:#ffe5e5;color:#900;padding:15px;'>";
         echo "FATAL ERROR:\n";
         print_r($error);
@@ -20,24 +23,52 @@ register_shutdown_function(function () {
     }
 });
 
-//for profile and name
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
 require_once __DIR__ . '/config/config.php';
 
-//controllers
 require_once __DIR__ . '/app/controllers/ApprovalDecisionSupportController.php';
 
-session_start();
+$basePath = rtrim(BASE_URL, '/');
 
-$basePath = BASE_URL;
-$uri = trim(str_replace($basePath, '', parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)), '/');
+$requestPath = parse_url(
+    $_SERVER['REQUEST_URI'],
+    PHP_URL_PATH
+);
 
-$segments = explode('/', $uri);
+// Remove application base path
+$uri = trim(
+    substr($requestPath, strlen($basePath)),
+    '/'
+);
 
-switch ($segments[0] ?? '') {
+// Split route segments
+$segments = $uri === ''
+    ? []
+    : explode('/', $uri);
+
+// Complete route path
+$route = $uri;
+
+// Multi-segment routes
+$multiSegmentRoutes = [
+    'forgot-password/send',
+    'reset-password/update'
+];
+
+// Determine route
+$route = in_array($uri, $multiSegmentRoutes, true)
+    ? $uri
+    : ($segments[0] ?? '');
+
+// Define CURRENT_URI after parsing
+if (!defined('CURRENT_URI')) {
+    define('CURRENT_URI', $segments[0] ?? '');
+}
+
+switch ($route) {
 
     case '':
         require_once __DIR__ . '/app/controllers/HomeController.php';
@@ -63,14 +94,12 @@ switch ($segments[0] ?? '') {
 
         break;
 
-
-
-    // Authentication routes
+    // Login
     case 'login':
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        require_once __DIR__ . '/app/controllers/AuthController.php';
 
-            require_once __DIR__ . '/app/controllers/AuthController.php';
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $controller = new AuthController();
             $controller->login();
@@ -82,7 +111,7 @@ switch ($segments[0] ?? '') {
         break;
 
 
-    // Logout route
+    // Logout
     case 'logout':
 
         require_once __DIR__ . '/app/controllers/AuthController.php';
@@ -92,6 +121,68 @@ switch ($segments[0] ?? '') {
 
         break;
 
+    // Display forgot password form
+    case 'forgot-password':
+
+        require_once __DIR__ . '/app/controllers/AuthController.php';
+
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            $controller = new AuthController();
+            $controller->forgotPassword();
+        } else {
+            header("Location: " . BASE_URL . "/forgot-password");
+            exit;
+        }
+
+        break;
+
+
+    // Process forgot password request
+    case 'forgot-password/send':
+
+        require_once __DIR__ . '/app/controllers/AuthController.php';
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $controller = new AuthController();
+            $controller->sendPasswordReset();
+        } else {
+            header("Location: " . BASE_URL . "/forgot-password");
+            exit;
+        }
+
+        break;
+
+
+    // Display reset password form
+    case 'reset-password':
+
+        require_once __DIR__ . '/app/controllers/AuthController.php';
+
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            $controller = new AuthController();
+            $controller->resetPassword();
+        } else {
+            header("Location: " . BASE_URL . "/forgot-password");
+            exit;
+        }
+
+        break;
+
+
+    // Process new password
+    case 'reset-password/update':
+
+        require_once __DIR__ . '/app/controllers/AuthController.php';
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $controller = new AuthController();
+            $controller->updatePassword();
+        } else {
+            header("Location: " . BASE_URL . "/login");
+            exit;
+        }
+
+        break;
 
     // USER MANAGEMENT ROUTES
     case 'users':

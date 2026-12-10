@@ -1,22 +1,15 @@
 <?php
 
-// ========================================
-// SESSION INITIALIZATION
-// ========================================
-
+// session initialization
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// ========================================
-// CHECK AUTHENTICATION
-// ========================================
-
+// check authentication
 if (!empty($_SESSION['user_id'])) {
     header("Location: " . BASE_URL . "");
     exit;
 }
-
 
 // login error message
 $error = $_SESSION['login_error'] ?? '';
@@ -42,6 +35,28 @@ function escapeLogin($value)
 }
 
 ?>
+
+<?php
+
+$success = $_SESSION['reset_success'] ?? '';
+
+unset($_SESSION['reset_success']);
+
+?>
+
+<?php if (!empty($success)): ?>
+
+    <div class="login-success">
+
+        <i class="bi bi-check-circle"></i>
+
+        <span>
+            <?= escapeLogin($success) ?>
+        </span>
+
+    </div>
+
+<?php endif; ?>
 
 <!DOCTYPE html>
 <html lang="en">
