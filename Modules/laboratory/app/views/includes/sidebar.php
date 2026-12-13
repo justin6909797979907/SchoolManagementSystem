@@ -77,7 +77,7 @@ echo '</pre>';
                         <a href="<?= BASE_URL ?>/phys-monitoring" class="dropdown-item menu-link small text-white <?php echo CURRENT_URI == 'phys-monitoring' ? "active" :  "" ?>">Monitoring</a>
                     </div>
 
-                    <a class="dropdown-item menu-link text-white d-flex justify-content-between align-items-center collapsed"
+                    <!-- <a class="dropdown-item menu-link text-white d-flex justify-content-between align-items-center collapsed"
                         data-bs-toggle="collapse"
                         href="#collapsePsychology"
                         role="button"
@@ -90,10 +90,10 @@ echo '</pre>';
                     <div class="collapse ps-3" id="collapsePsychology" data-bs-parent="#collapseUtilities">
                         <a href="<?= BASE_URL ?>/psycho-inventory" class="dropdown-item menu-link small text-white <?php echo CURRENT_URI == 'psycho-inventory' ? "active" :  "" ?>">Inventory</a>
                         <a href="<?= BASE_URL ?>/psycho-damage" class="dropdown-item menu-link small text-white <?php echo CURRENT_URI == 'psycho-damage' ? "active" :  "" ?>">Damage</a>
-                        <!-- <a href="<?= BASE_URL ?>/psy_borrow" class="dropdown-item menu-link small text-white <?php echo CURRENT_URI == 'psy_borrow' ? "active" :  "" ?>">Borrow</a> -->
+                        <a href="<?= BASE_URL ?>/psy_borrow" class="dropdown-item menu-link small text-white <?php echo CURRENT_URI == 'psy_borrow' ? "active" :  "" ?>">Borrow</a>
                         <a href="<?= BASE_URL ?>/psycho-incident" class="dropdown-item menu-link small text-white <?php echo CURRENT_URI == 'psycho-incident' ? "active" :  "" ?>">Incident Report</a>
                         <a href="<?= BASE_URL ?>/psy_monitoring" class="dropdown-item menu-link small text-white <?php echo CURRENT_URI == 'psy_monitoring' ? "active" :  "" ?>">Monitoring</a>
-                    </div>
+                    </div> -->
 
                     <a class="dropdown-item menu-link text-white d-flex justify-content-between align-items-center collapsed"
                         data-bs-toggle="collapse"
@@ -411,7 +411,7 @@ echo '</pre>';
     <div class="sidebar-header">
     </div>
 
-    <div><a href="<?= BASE_URL ?>/settings" class="menu-link">Settings</a></div>
+    <!-- <div><a href="<?= BASE_URL ?>/settings" class="menu-link">Settings</a></div> -->
 
 
     <?php
