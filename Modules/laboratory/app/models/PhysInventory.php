@@ -1,4 +1,3 @@
-
 <?php
 
 class PhysInventory
@@ -63,6 +62,7 @@ class PhysInventory
                 (
                     serial_number,
                     item_name,
+                    image_path,
                     category,
                     laboratory,
                     status,
@@ -72,6 +72,7 @@ class PhysInventory
                 (
                     :serial_number,
                     :item_name,
+                    :image_path,
                     :category,
                     :laboratory,
                     :status,
@@ -83,6 +84,7 @@ class PhysInventory
         return $stmt->execute([
             ':serial_number' => trim($data['serial_number']),
             ':item_name'     => trim($data['item_name']),
+            ':image_path'    => $data['image_path'] ?? null,
             ':category'      => trim($data['category']),
             ':laboratory'    => 'Physics Laboratory',
             ':status'        => strtolower(trim($data['status']))
@@ -96,6 +98,7 @@ class PhysInventory
                 SET
                     serial_number = :serial_number,
                     item_name = :item_name,
+                    image_path = :image_path,
                     category = :category,
                     laboratory = :laboratory,
                     status = :status
@@ -107,6 +110,7 @@ class PhysInventory
             ':id'            => (int) $data['id'],
             ':serial_number' => trim($data['serial_number']),
             ':item_name'     => trim($data['item_name']),
+            ':image_path'    => $data['image_path'] ?? null,
             ':category'      => trim($data['category']),
             ':laboratory'    => 'Physics Laboratory',
             ':status'        => strtolower(trim($data['status']))
@@ -148,6 +152,7 @@ class PhysInventory
                     id,
                     serial_number,
                     item_name,
+                    image_path,
                     category,
                     laboratory,
                     status

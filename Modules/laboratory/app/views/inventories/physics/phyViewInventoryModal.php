@@ -1,21 +1,69 @@
-<div class="modal fade" id="phyViewInventoryModal" tabindex="-1" aria-labelledby="phyViewInventoryModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+<div class="modal fade" id="phyViewInventoryModal" tabindex="-1"
+    aria-labelledby="phyViewInventoryModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
 
+            <!-- HEADER -->
             <div class="modal-header">
                 <h5 class="modal-title" id="phyViewInventoryModalLabel">
+                    <i class="fas fa-eye me-2"></i>
                     View Physics Inventory
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+
+                <button type="button" class="btn-close"
+                    data-bs-dismiss="modal"></button>
             </div>
 
+            <!-- BODY -->
             <div class="modal-body">
 
-                <div class="row g-3">
+                <div class="row g-4">
+
+                    <!-- EQUIPMENT IMAGE -->
+                    <div class="col-12 text-center">
+
+                        <label class="form-label fw-semibold">
+                            Equipment Image
+                        </label>
+
+                        <div class="d-flex justify-content-center">
+
+                            <a href="<?= BASE_URL ?>/assets/images/no-image.png"
+                                id="view_item_image_link"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Click to view full image">
+
+                                <img
+                                    src="<?= BASE_URL ?>/assets/images/no-image.png"
+                                    id="view_item_image"
+                                    alt="Equipment Image"
+                                    class="img-thumbnail shadow-sm"
+                                    style="
+                                        width: 220px;
+                                        height: 220px;
+                                        object-fit: contain;
+                                        border-radius: 10px;
+                                        cursor: pointer;
+                                    ">
+                            </a>
+
+                        </div>
+
+                        <small class="text-muted">
+                            Click the image to view its original size.
+                        </small>
+
+                    </div>
+
+                    <div class="col-12">
+                        <hr>
+                    </div>
 
                     <!-- ID -->
                     <div class="col-md-6">
-                        <label class="form-label">ID</label>
+                        <label class="form-label fw-semibold">ID</label>
                         <input
                             type="text"
                             id="view_id"
@@ -23,9 +71,19 @@
                             readonly>
                     </div>
 
-                    <!-- Item Name -->
+                    <!-- SERIAL NUMBER -->
                     <div class="col-md-6">
-                        <label class="form-label">Item Name</label>
+                        <label class="form-label fw-semibold">Serial Number</label>
+                        <input
+                            type="text"
+                            id="view_serial_number"
+                            class="form-control"
+                            readonly>
+                    </div>
+
+                    <!-- ITEM NAME -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Item Name</label>
                         <input
                             type="text"
                             id="view_item_name"
@@ -33,9 +91,9 @@
                             readonly>
                     </div>
 
-                    <!-- Category -->
+                    <!-- CATEGORY -->
                     <div class="col-md-6">
-                        <label class="form-label">Category</label>
+                        <label class="form-label fw-semibold">Category</label>
                         <input
                             type="text"
                             id="view_category"
@@ -43,9 +101,9 @@
                             readonly>
                     </div>
 
-                    <!-- Laboratory -->
+                    <!-- LABORATORY -->
                     <div class="col-md-6">
-                        <label class="form-label">Laboratory</label>
+                        <label class="form-label fw-semibold">Laboratory</label>
                         <input
                             type="text"
                             id="view_laboratory"
@@ -53,29 +111,10 @@
                             readonly>
                     </div>
 
-                    <!-- Total Quantity -->
+                    <!-- STATUS -->
                     <div class="col-md-6">
-                        <label class="form-label">Total Quantity</label>
-                        <input
-                            type="number"
-                            id="view_total_quantity"
-                            class="form-control"
-                            readonly>
-                    </div>
+                        <label class="form-label fw-semibold">Condition</label>
 
-                    <!-- Available Quantity -->
-                    <div class="col-md-6">
-                        <label class="form-label">Available Quantity</label>
-                        <input
-                            type="number"
-                            id="view_available_quantity"
-                            class="form-control"
-                            readonly>
-                    </div>
-
-                    <!-- Status -->
-                    <div class="col-md-6">
-                        <label class="form-label">Status</label>
                         <input
                             type="text"
                             id="view_status"
@@ -87,10 +126,18 @@
 
             </div>
 
+            <!-- FOOTER -->
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+
+                <button type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+
+                    <i class="fas fa-times me-1"></i>
                     Close
+
                 </button>
+
             </div>
 
         </div>

@@ -6,8 +6,9 @@
 
             <form
                 id="phyAddInventoryForm"
+                method="POST"
                 action="<?= BASE_URL ?>/physics-inventory/create"
-                method="POST">
+                enctype="multipart/form-data">
 
                 <div class="modal-header">
                     <h5 class="modal-title" id="phyAddInventoryModalLabel">
@@ -36,6 +37,28 @@
                                 placeholder="e.g. PHY-MIC-0001"
                                 maxlength="100"
                                 required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="item_image" class="form-label">
+                                Equipment Image
+                            </label>
+
+                            <input
+                                type="file"
+                                class="form-control"
+                                id="item_image"
+                                name="item_image"
+                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+                            <div class="mt-3 text-center">
+                                <img
+                                    id="imagePreview"
+                                    src=""
+                                    alt="Image Preview"
+                                    class="img-thumbnail d-none"
+                                    style="width: 200px; height: 200px; object-fit: contain;">
+                            </div>
                         </div>
 
                         <!-- Item Name -->

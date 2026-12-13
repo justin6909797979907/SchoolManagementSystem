@@ -39,6 +39,7 @@
                         <tr>
                             <th>ID</th>
                             <th>Serial Number</th>
+                            <th>Image</th>
                             <th>Item Name</th>
                             <th>Category</th>
                             <th>Laboratory</th>
@@ -55,6 +56,37 @@
                                 <td>
                                     <?= htmlspecialchars($row['serial_number'] ?? '') ?>
                                 </td>
+                           
+                                <td class="text-center">
+                                    <?php
+                                    $imagePath = !empty($row['image_path'])
+                                        ? BASE_URL . '/' . ltrim($row['image_path'], '/')
+                                        : BASE_URL . '/assets/images/no-image.png';
+
+                                    $safeImagePath = htmlspecialchars($imagePath, ENT_QUOTES, 'UTF-8');
+                                    $safeItemName = htmlspecialchars($row['item_name'], ENT_QUOTES, 'UTF-8');
+                                    ?>
+
+                                    <a href="<?= $safeImagePath ?>"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="Click to view full image">
+
+                                        <img
+                                            src="<?= $safeImagePath ?>"
+                                            alt="<?= $safeItemName ?>"
+                                            class="img-thumbnail inventory-image"
+                                            style="
+                                                width: 70px;
+                                                height: 70px;
+                                                object-fit: cover;
+                                                border-radius: 8px;
+                                                cursor: pointer;
+                                            "
+                                            onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/no-image.png';">
+                                    </a>
+                                </td>
+
 
                                 <td>
                                     <?= htmlspecialchars($row['item_name']) ?>

@@ -524,10 +524,8 @@ body {
 }
 
 
-/* ========================================
-   PASSWORD RESET SUCCESS MESSAGE
-======================================== */
 
+/* pass reset success message */
 .login-success {
     display: flex;
     align-items: flex-start;
@@ -547,10 +545,8 @@ body {
     flex-shrink: 0;
 }
 
-/* ========================================
-   PASSWORD HINT
-======================================== */
 
+/*pass hint */
 .password-hint {
     color: #777;
     font-size: 12px;
@@ -558,10 +554,7 @@ body {
     margin-bottom: 20px;
 }
 
-/* ========================================
-   FOOTER LINKS
-======================================== */
-
+/* footer links */
 .login-footer a {
     color: #25428d;
     text-decoration: none;

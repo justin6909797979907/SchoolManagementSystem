@@ -39,6 +39,7 @@
                             <tr>
                                 <th>ID</th>
                                 <th>Serial Number</th>
+                                <th>Image</th>
                                 <th>Item Name</th>
                                 <th>Category</th>
                                 <th>Laboratory</th>
@@ -48,30 +49,82 @@
                         </thead>
 
                         <tbody>
+
                             <?php if (!empty($rows)): ?>
 
                                 <?php foreach ($rows as $row): ?>
+
+                                    <?php
+                                    $imagePath = !empty($row['image_path'])
+                                        ? BASE_URL . '/' . ltrim($row['image_path'], '/')
+                                        : BASE_URL . '/assets/images/no-image.png';
+
+                                    $safeImagePath = htmlspecialchars(
+                                        $imagePath,
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    );
+
+                                    $safeItemName = htmlspecialchars(
+                                        $row['item_name'] ?? '',
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    );
+                                    ?>
+
                                     <tr>
+
+                                        <!-- ID -->
                                         <td>
                                             <?= (int) $row['id'] ?>
                                         </td>
 
+                                        <!-- SERIAL NUMBER -->
                                         <td>
                                             <?= htmlspecialchars($row['serial_number'] ?? '') ?>
                                         </td>
 
-                                        <td>
-                                            <?= htmlspecialchars($row['item_name']) ?>
+                                        <!-- IMAGE -->
+                                        <td class="text-center">
+
+                                            <a href="<?= $safeImagePath ?>"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                title="Click to view full image">
+
+                                                <img
+                                                    src="<?= $safeImagePath ?>"
+                                                    alt="<?= $safeItemName ?>"
+                                                    class="img-thumbnail inventory-image"
+                                                    style="
+                                                        width: 70px;
+                                                        height: 70px;
+                                                        object-fit: contain;
+                                                        border-radius: 8px;
+                                                        cursor: pointer;
+                                                    "
+                                                    onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/no-image.png';">
+
+                                            </a>
+
                                         </td>
 
+                                        <!-- ITEM NAME -->
                                         <td>
-                                            <?= htmlspecialchars($row['category']) ?>
+                                            <?= $safeItemName ?>
                                         </td>
 
+                                        <!-- CATEGORY -->
                                         <td>
-                                            <?= htmlspecialchars($row['laboratory']) ?>
+                                            <?= htmlspecialchars($row['category'] ?? '') ?>
                                         </td>
 
+                                        <!-- LABORATORY -->
+                                        <td>
+                                            <?= htmlspecialchars($row['laboratory'] ?? '') ?>
+                                        </td>
+
+                                        <!-- CONDITION -->
                                         <td>
                                             <?php
                                             $status = strtolower($row['status'] ?? '');
@@ -91,8 +144,10 @@
                                             </span>
                                         </td>
 
+                                        <!-- ACTION -->
                                         <td>
                                             <div class="dropdown">
+
                                                 <button
                                                     class="btn btn-sm btn-secondary dropdown-toggle"
                                                     type="button"
@@ -101,6 +156,7 @@
                                                 </button>
 
                                                 <ul class="dropdown-menu">
+
                                                     <li>
                                                         <a
                                                             class="dropdown-item"
@@ -111,30 +167,43 @@
                                                     </li>
 
                                                     <li>
+                                                        <hr class="dropdown-divider">
+                                                    </li>
+
+                                                    <li>
                                                         <a
                                                             class="dropdown-item text-success"
                                                             href="<?= BASE_URL ?>/physics-inventory/activate/<?= (int) $row['id'] ?>"
                                                             onclick="return confirm('Are you sure you want to activate this item?');">
+
                                                             <i class="fas fa-check-circle me-2"></i>
                                                             Activate
+
                                                         </a>
                                                     </li>
+
                                                 </ul>
                                             </div>
                                         </td>
+
                                     </tr>
+
                                 <?php endforeach; ?>
 
                             <?php else: ?>
+
                                 <tr>
-                                    <td colspan="7" class="text-center text-muted py-4">
+                                    <td colspan="8" class="text-center text-muted py-4">
                                         <i class="fas fa-box-open fa-2x mb-2"></i>
                                         <br>
                                         No inactive inventory items found.
                                     </td>
                                 </tr>
+
                             <?php endif; ?>
+
                         </tbody>
+
                     </table>
 
                 </div>
@@ -143,15 +212,29 @@
     </div>
 </main>
 
+<style>
+    .inventory-image {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .inventory-image:hover {
+        transform: scale(1.08);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+</style>
+
 <script>
     $(document).ready(function() {
+
         $('#physInactiveInventoryTable').DataTable({
             pageLength: 10,
             lengthMenu: [10, 20, 30, 40],
             order: [
                 [0, 'desc']
-            ]
+            ],
+            responsive: true
         });
+
     });
 </script>
 

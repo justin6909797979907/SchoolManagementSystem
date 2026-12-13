@@ -1,4 +1,3 @@
-
 <div class="modal fade" id="phyEditInventoryModal" tabindex="-1"
     aria-labelledby="phyEditInventoryModalLabel" aria-hidden="true">
 
@@ -8,7 +7,8 @@
             <form
                 id="phyEditInventoryForm"
                 action="<?= BASE_URL ?>/physics-inventory/update"
-                method="POST">
+                method="POST"
+                enctype="multipart/form-data">
 
                 <!-- Hidden ID -->
                 <input type="hidden" name="id" id="edit_id">
@@ -24,6 +24,7 @@
                 </div>
 
                 <div class="modal-body">
+
                     <div class="row g-3">
 
                         <!-- Serial Number -->
@@ -54,6 +55,81 @@
                                 class="form-control"
                                 maxlength="100"
                                 required>
+                        </div>
+
+                        <!-- Current Image -->
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                Current Equipment Image
+                            </label>
+
+                            <div class="border rounded p-3 text-center bg-light">
+
+                                <img
+                                    id="edit_item_image_preview"
+                                    src="<?= BASE_URL ?>/assets/images/no-image.png"
+                                    alt="Equipment Image Preview"
+                                    class="img-thumbnail"
+                                    style="
+                                        width: 180px;
+                                        height: 160px;
+                                        object-fit: contain;
+                                        background: white;
+                                    "
+                                    onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/no-image.png';">
+
+                                <p class="text-muted small mt-2 mb-0">
+                                    Current uploaded equipment image
+                                </p>
+
+                            </div>
+                        </div>
+
+                        <!-- Change Image -->
+                        <div class="col-md-6">
+                            <label for="edit_item_image" class="form-label">
+                                Change Equipment Image
+                            </label>
+
+                            <input
+                                type="file"
+                                class="form-control"
+                                id="edit_item_image"
+                                name="item_image"
+                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+                            <small class="text-muted">
+                                Accepted formats: JPG, JPEG, PNG, WEBP.
+                                Maximum size: 5MB.
+                            </small>
+
+                            <div class="mt-3">
+                                <label class="form-label">
+                                    New Image Preview
+                                </label>
+
+                                <div class="border rounded p-3 text-center bg-light">
+
+                                    <img
+                                        id="edit_new_image_preview"
+                                        src=""
+                                        alt="New Image Preview"
+                                        class="img-thumbnail d-none"
+                                        style="
+                                            width: 180px;
+                                            height: 160px;
+                                            object-fit: contain;
+                                            background: white;
+                                        ">
+
+                                    <span
+                                        id="edit_no_new_image"
+                                        class="text-muted small">
+                                        No new image selected
+                                    </span>
+
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Category -->
@@ -106,20 +182,33 @@
                                 <option value="under maintenance">Under Maintenance</option>
                                 <option value="damage">Damage</option>
                                 <option value="unavailable">Unavailable</option>
+
                             </select>
                         </div>
 
                     </div>
 
+                    <!-- Information -->
                     <div class="alert alert-info mt-3 mb-0">
                         <i class="fas fa-info-circle me-2"></i>
+
                         Changing the condition to <strong>Damage</strong>
                         should make this item appear in the Damage module
                         once the model and controller use the new status.
+
+                        <hr>
+
+                        <small>
+                            If you do not select a new image, the existing
+                            equipment image will be retained.
+                        </small>
                     </div>
+
                 </div>
 
+                <!-- Footer -->
                 <div class="modal-footer">
+
                     <button type="submit" class="btn btn-warning">
                         <i class="fas fa-save me-1"></i>
                         Update Item
@@ -129,6 +218,7 @@
                         data-bs-dismiss="modal">
                         Cancel
                     </button>
+
                 </div>
 
             </form>
