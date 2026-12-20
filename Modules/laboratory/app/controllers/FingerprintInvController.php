@@ -4,6 +4,9 @@ require_once __DIR__ . '/../models/FpInventory.php';
 
 class FingerprintInvController
 {
+    private $uploadDirectory;
+    private $uploadPath = 'uploads/fingerprint_inventory/';
+
     // Start session when needed
     private function startSession()
     {
@@ -12,7 +15,92 @@ class FingerprintInvController
         }
     }
 
-    // Display active Fingerprint inventory items
+    public function __construct()
+    {
+        // Main laboratory uploads directory
+        $this->uploadDirectory = dirname(__DIR__, 2)
+            . DIRECTORY_SEPARATOR
+            . 'uploads'
+            . DIRECTORY_SEPARATOR
+            . 'fingerprint_inventory'
+            . DIRECTORY_SEPARATOR;
+
+        // Create upload directory if it does not exist
+        if (!is_dir($this->uploadDirectory)) {
+            mkdir($this->uploadDirectory, 0755, true);
+        }
+    }
+
+    // upload, validate image
+    private function uploadImage()
+    {
+        if (
+            !isset($_FILES['item_image']) ||
+            $_FILES['item_image']['error'] === UPLOAD_ERR_NO_FILE
+        ) {
+            return null;
+        }
+
+        $file = $_FILES['item_image'];
+
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            throw new RuntimeException('Image upload failed.');
+        }
+
+        // Maximum size: 5MB
+        if ($file['size'] > 5 * 1024 * 1024) {
+            throw new RuntimeException('Image must not exceed 5MB.');
+        }
+
+        // Verify actual image MIME type
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($file['tmp_name']);
+
+        $allowedTypes = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/webp' => 'webp'
+        ];
+
+        if (
+            !isset($allowedTypes[$mime]) ||
+            getimagesize($file['tmp_name']) === false
+        ) {
+            throw new RuntimeException(
+                'Only JPG, PNG, and WEBP images are allowed.'
+            );
+        }
+
+        // Generate unique filename
+        $filename = 'fp_' . bin2hex(random_bytes(16))
+            . '.' . $allowedTypes[$mime];
+
+        $destination = $this->uploadDirectory . $filename;
+
+        if (!move_uploaded_file($file['tmp_name'], $destination)) {
+            throw new RuntimeException('Unable to save uploaded image.');
+        }
+
+        return $this->uploadPath . $filename;
+    }
+
+    // delete old image
+    private function deleteImage($imagePath)
+    {
+        if (empty($imagePath)) {
+            return;
+        }
+
+        $filename = basename($imagePath);
+
+        $file = $this->uploadDirectory . $filename;
+
+        if (is_file($file)) {
+            unlink($file);
+        }
+    }
+
+    // DISPLAY ACTIVE INVENTORY
     public function index()
     {
         $this->startSession();
@@ -23,7 +111,7 @@ class FingerprintInvController
         require __DIR__ . '/../views/inventories/crim-lab/fingerprint/fingerprint-inventory.php';
     }
 
-    // Create one physical inventory item
+    // CREATE INVENTORY
     public function create()
     {
         $this->startSession();
@@ -59,32 +147,47 @@ class FingerprintInvController
         }
 
         $inventory = new FpInventory();
+        $imagePath = null;
 
         try {
+            // Upload image
+            $imagePath = $this->uploadImage();
+
+            $data['image_path'] = $imagePath;
+
+            // Save inventory
             $inventory->create($data);
 
             $_SESSION['success'] = 'Fingerprint inventory item successfully added!';
 
             header("Location: " . BASE_URL . "/fingerprint-inventory");
             exit;
-        } catch (PDOException $e) {
-            if ($e->getCode() === '23000') {
-                $_SESSION['error'] = 'That serial number already exists. Please use a unique serial number.';
 
-                header("Location: " . BASE_URL . "/fingerprint-inventory");
-                exit;
+        } catch (Throwable $e) {
+
+            // Remove uploaded image if database insertion fails
+            if ($imagePath !== null) {
+                $this->deleteImage($imagePath);
             }
 
-            throw $e;
+            if ($e instanceof PDOException && $e->getCode() === '23000') {
+                $_SESSION['error'] = 'That serial number already exists. Please use a unique serial number.';
+            } else {
+                $_SESSION['error'] = 'Unable to create inventory: ' . $e->getMessage();
+            }
+
+            header("Location: " . BASE_URL . "/fingerprint-inventory");
+            exit;
         }
     }
 
-    // Return item details for View/Edit modals
+    // VIEW INVENTORY DETAILS (AJAX)
     public function view($id)
     {
         $this->startSession();
 
         $inventory = new FpInventory();
+
         $item = $inventory->getById((int) $id);
 
         header('Content-Type: application/json; charset=utf-8');
@@ -100,11 +203,13 @@ class FingerprintInvController
             exit;
         }
 
+        // Return complete item details including image_path
         echo json_encode($item);
+
         exit;
     }
 
-    // Update one Fingerprint inventory item
+    // UPDATE INVENTORY
     public function update()
     {
         $this->startSession();
@@ -143,37 +248,72 @@ class FingerprintInvController
 
         $inventory = new FpInventory();
 
+        // Get existing inventory information
+        $oldItem = $inventory->getById($data['id']);
+
+        if (!$oldItem) {
+            $_SESSION['error'] = 'Inventory item not found.';
+
+            header("Location: " . BASE_URL . "/fingerprint-inventory");
+            exit;
+        }
+
+        $newImagePath = null;
+
         try {
+            // Upload new image if provided
+            $newImagePath = $this->uploadImage();
+
+            // Keep old image if no new image was selected
+            $data['image_path'] = $newImagePath ?? ($oldItem['image_path'] ?? null);
+
+            // Update database
             $inventory->update($data);
+
+            // Delete previous image only after successful update
+            if (
+                $newImagePath !== null &&
+                !empty($oldItem['image_path'])
+            ) {
+                $this->deleteImage($oldItem['image_path']);
+            }
 
             $_SESSION['success'] = 'Fingerprint inventory item successfully updated!';
 
             header("Location: " . BASE_URL . "/fingerprint-inventory");
             exit;
-        } catch (PDOException $e) {
-            if ($e->getCode() === '23000') {
-                $_SESSION['error'] = 'That serial number is already assigned to another item.';
 
-                header("Location: " . BASE_URL . "/fingerprint-inventory");
-                exit;
+        } catch (Throwable $e) {
+
+            // Remove newly uploaded image if update fails
+            if ($newImagePath !== null) {
+                $this->deleteImage($newImagePath);
             }
 
-            throw $e;
+            if ($e instanceof PDOException && $e->getCode() === '23000') {
+                $_SESSION['error'] = 'That serial number is already assigned to another item.';
+            } else {
+                $_SESSION['error'] = 'Unable to update inventory: ' . $e->getMessage();
+            }
+
+            header("Location: " . BASE_URL . "/fingerprint-inventory");
+            exit;
         }
     }
 
-    // Display inactive Fingerprint inventory items
+    // DISPLAY INACTIVE INVENTORY
     public function inactive()
     {
         $this->startSession();
 
         $inventory = new FpInventory();
+
         $rows = $inventory->getInactive();
 
         require __DIR__ . '/../views/inventories/crim-lab/fingerprint/fpInvInactive.php';
     }
 
-    // Archive an inventory item without deleting it
+    // DEACTIVATE INVENTORY
     public function deactivate($id)
     {
         $this->startSession();
@@ -190,7 +330,7 @@ class FingerprintInvController
         exit;
     }
 
-    // Restore an archived inventory item
+    // REACTIVATE INVENTORY
     public function activate($id)
     {
         $this->startSession();

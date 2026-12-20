@@ -2,6 +2,44 @@
 <?php include __DIR__ . '/../../includes/header.php'; ?>
 
 <main class="main-content">
+
+    <?php
+    $flashMessages = [
+        'success' => $_SESSION['success'] ?? null,
+        'error'   => $_SESSION['error'] ?? null
+    ];
+
+    unset($_SESSION['success'], $_SESSION['error']);
+    ?>
+
+    <?php foreach ($flashMessages as $type => $message): ?>
+        <?php if (!empty($message)): ?>
+            <div class="custom-toast <?= $type ?>"
+                role="<?= $type === 'error' ? 'alert' : 'status' ?>">
+
+                <div class="toast-icon">
+                    <?= $type === 'success' ? '✓' : '!' ?>
+                </div>
+
+                <div class="toast-content">
+                    <div class="toast-title">
+                        <?= $type === 'success' ? 'Success!' : 'Something went wrong' ?>
+                    </div>
+
+                    <div class="toast-message">
+                        <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+                    </div>
+                </div>
+
+                <button type="button"
+                    class="toast-close"
+                    aria-label="Close notification">&times;</button>
+
+                <div class="toast-progress"></div>
+            </div>
+        <?php endif; ?>
+    <?php endforeach; ?>
+
     <div class="container-fluid px-4">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -237,5 +275,11 @@
 
     });
 </script>
+
+<script>
+    const BASE_URL = "<?= BASE_URL ?>";
+</script>
+
+<script src="<?= BASE_URL ?>/js/physicInventory.js"></script>
 
 <?php include __DIR__ . '/../../includes/footer.php'; ?>

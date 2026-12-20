@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . '/../models/PhysInventory.php';
@@ -53,12 +54,18 @@ class PhysInventoryController
             'image/webp' => 'webp'
         ];
 
-        if (!isset($allowedTypes[$mime]) || getimagesize($file['tmp_name']) === false) {
-            throw new RuntimeException('Only JPG, PNG, and WEBP images are allowed.');
+        if (
+            !isset($allowedTypes[$mime]) ||
+            getimagesize($file['tmp_name']) === false
+        ) {
+            throw new RuntimeException(
+                'Only JPG, PNG, and WEBP images are allowed.'
+            );
         }
 
         // Generate a unique filename
-        $filename = 'phy_' . bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mime];
+        $filename = 'phy_' . bin2hex(random_bytes(16))
+            . '.' . $allowedTypes[$mime];
 
         $destination = $this->uploadDirectory . $filename;
 
@@ -110,6 +117,7 @@ class PhysInventoryController
             'status'        => strtolower(trim($_POST['status'] ?? ''))
         ];
 
+        // Validate input
         if (
             $data['serial_number'] === '' ||
             $data['item_name'] === '' ||
@@ -121,7 +129,10 @@ class PhysInventoryController
                 'unavailable'
             ], true)
         ) {
-            die('Invalid input. Please complete all fields.');
+            $_SESSION['error'] = 'Please complete all required fields.';
+
+            header("Location: " . BASE_URL . "/physics-inventory");
+            exit;
         }
 
         $inventory = new PhysInventory();
@@ -133,6 +144,8 @@ class PhysInventoryController
 
             $inventory->create($data);
 
+            $_SESSION['success'] = 'Inventory successfully added!';
+
             header("Location: " . BASE_URL . "/physics-inventory");
             exit;
         } catch (Throwable $e) {
@@ -142,11 +155,19 @@ class PhysInventoryController
                 $this->deleteImage($imagePath);
             }
 
-            if ($e instanceof PDOException && $e->getCode() === '23000') {
-                die('That serial number already exists.');
+            if (
+                $e instanceof PDOException &&
+                $e->getCode() === '23000'
+            ) {
+                $_SESSION['error'] = 'That serial number already exists.';
+            } else {
+                error_log('Physics Inventory Create Error: ' . $e->getMessage());
+
+                $_SESSION['error'] = 'Unable to create inventory. Please try again.';
             }
 
-            die('Unable to create inventory: ' . htmlspecialchars($e->getMessage()));
+            header("Location: " . BASE_URL . "/physics-inventory");
+            exit;
         }
     }
 
@@ -157,6 +178,7 @@ class PhysInventoryController
         $item = $inventory->getById((int) $id);
 
         header('Content-Type: application/json; charset=utf-8');
+
         echo json_encode($item);
         exit;
     }
@@ -178,6 +200,7 @@ class PhysInventoryController
             'status'        => strtolower(trim($_POST['status'] ?? ''))
         ];
 
+        // Validate input
         if (
             $data['id'] <= 0 ||
             $data['serial_number'] === '' ||
@@ -190,14 +213,20 @@ class PhysInventoryController
                 'unavailable'
             ], true)
         ) {
-            die('Invalid inventory information.');
+            $_SESSION['error'] = 'Invalid inventory information.';
+
+            header("Location: " . BASE_URL . "/physics-inventory");
+            exit;
         }
 
         $inventory = new PhysInventory();
         $oldItem = $inventory->getById($data['id']);
 
         if (!$oldItem) {
-            die('Inventory item not found.');
+            $_SESSION['error'] = 'Inventory item not found.';
+
+            header("Location: " . BASE_URL . "/physics-inventory");
+            exit;
         }
 
         $newImagePath = null;
@@ -218,19 +247,31 @@ class PhysInventoryController
                 $this->deleteImage($oldItem['image_path']);
             }
 
+            $_SESSION['success'] = 'Inventory successfully updated!';
+
             header("Location: " . BASE_URL . "/physics-inventory");
             exit;
         } catch (Throwable $e) {
 
+            // Remove newly uploaded image if update fails
             if ($newImagePath !== null) {
                 $this->deleteImage($newImagePath);
             }
 
-            if ($e instanceof PDOException && $e->getCode() === '23000') {
-                die('That serial number is already assigned to another item.');
+            if (
+                $e instanceof PDOException &&
+                $e->getCode() === '23000'
+            ) {
+                $_SESSION['error'] =
+                    'That serial number is already assigned to another item.';
+            } else {
+                error_log('Physics Inventory Update Error: ' . $e->getMessage());
+
+                $_SESSION['error'] = 'Unable to update inventory. Please try again.';
             }
 
-            die('Unable to update inventory: ' . htmlspecialchars($e->getMessage()));
+            header("Location: " . BASE_URL . "/physics-inventory");
+            exit;
         }
     }
 
@@ -246,8 +287,17 @@ class PhysInventoryController
     // Deactivate item
     public function deactivate($id)
     {
-        $inventory = new PhysInventory();
-        $inventory->deactivate((int) $id);
+        try {
+            $inventory = new PhysInventory();
+            $inventory->deactivate((int) $id);
+
+            $_SESSION['success'] = 'Inventory successfully deactivated!';
+        } catch (Throwable $e) {
+
+            error_log('Physics Inventory Deactivate Error: ' . $e->getMessage());
+
+            $_SESSION['error'] = 'Unable to deactivate inventory.';
+        }
 
         header("Location: " . BASE_URL . "/physics-inventory");
         exit;
@@ -256,8 +306,17 @@ class PhysInventoryController
     // Reactivate item
     public function activate($id)
     {
-        $inventory = new PhysInventory();
-        $inventory->activate((int) $id);
+        try {
+            $inventory = new PhysInventory();
+            $inventory->activate((int) $id);
+
+            $_SESSION['success'] = 'Inventory successfully reactivated!';
+        } catch (Throwable $e) {
+
+            error_log('Physics Inventory Activate Error: ' . $e->getMessage());
+
+            $_SESSION['error'] = 'Unable to reactivate inventory.';
+        }
 
         header("Location: " . BASE_URL . "/physics-inventory/inactive");
         exit;

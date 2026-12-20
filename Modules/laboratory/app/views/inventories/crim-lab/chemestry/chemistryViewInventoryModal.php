@@ -1,9 +1,10 @@
 <div class="modal fade" id="chemistryViewInventoryModal" tabindex="-1"
     aria-labelledby="chemistryViewInventoryModalLabel" aria-hidden="true">
 
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
 
+            <!-- HEADER -->
             <div class="modal-header">
                 <h5 class="modal-title" id="chemistryViewInventoryModalLabel">
                     <i class="fas fa-eye me-2"></i>
@@ -11,16 +12,61 @@
                 </h5>
 
                 <button type="button" class="btn-close"
-                    data-bs-dismiss="modal" aria-label="Close"></button>
+                    data-bs-dismiss="modal"
+                    aria-label="Close"></button>
             </div>
 
+            <!-- BODY -->
             <div class="modal-body">
 
-                <div class="row g-3">
+                <div class="row g-4">
+
+                    <!-- EQUIPMENT IMAGE -->
+                    <div class="col-12 text-center">
+
+                        <label class="form-label fw-semibold">
+                            Equipment Image
+                        </label>
+
+                        <div class="d-flex justify-content-center">
+
+                            <a href="<?= BASE_URL ?>/assets/images/no-image.png"
+                                id="view_item_image_link"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Click to view full image">
+
+                                <img
+                                    src="<?= BASE_URL ?>/assets/images/no-image.png"
+                                    id="view_item_image"
+                                    alt="Equipment Image"
+                                    class="img-thumbnail shadow-sm"
+                                    style="
+                                        width: 220px;
+                                        height: 220px;
+                                        object-fit: contain;
+                                        border-radius: 10px;
+                                        cursor: pointer;
+                                    "
+                                    onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/no-image.png';">
+
+                            </a>
+
+                        </div>
+
+                        <small class="text-muted">
+                            Click the image to view its original size.
+                        </small>
+
+                    </div>
+
+                    <div class="col-12">
+                        <hr>
+                    </div>
 
                     <!-- ID -->
                     <div class="col-md-6">
-                        <label for="view_id" class="form-label">
+                        <label class="form-label fw-semibold">
                             ID
                         </label>
 
@@ -31,9 +77,9 @@
                             readonly>
                     </div>
 
-                    <!-- Serial Number -->
+                    <!-- SERIAL NUMBER -->
                     <div class="col-md-6">
-                        <label for="view_serial_number" class="form-label">
+                        <label class="form-label fw-semibold">
                             Serial Number
                         </label>
 
@@ -44,9 +90,9 @@
                             readonly>
                     </div>
 
-                    <!-- Item Name -->
+                    <!-- ITEM NAME -->
                     <div class="col-md-6">
-                        <label for="view_item_name" class="form-label">
+                        <label class="form-label fw-semibold">
                             Item Name
                         </label>
 
@@ -57,9 +103,9 @@
                             readonly>
                     </div>
 
-                    <!-- Category -->
+                    <!-- CATEGORY -->
                     <div class="col-md-6">
-                        <label for="view_category" class="form-label">
+                        <label class="form-label fw-semibold">
                             Category
                         </label>
 
@@ -70,9 +116,9 @@
                             readonly>
                     </div>
 
-                    <!-- Laboratory -->
+                    <!-- LABORATORY -->
                     <div class="col-md-6">
-                        <label for="view_laboratory" class="form-label">
+                        <label class="form-label fw-semibold">
                             Laboratory
                         </label>
 
@@ -83,9 +129,9 @@
                             readonly>
                     </div>
 
-                    <!-- Condition -->
+                    <!-- CONDITION -->
                     <div class="col-md-6">
-                        <label for="view_status" class="form-label">
+                        <label class="form-label fw-semibold">
                             Condition
                         </label>
 
@@ -100,15 +146,18 @@
 
             </div>
 
+            <!-- FOOTER -->
             <div class="modal-footer">
-                <button
-                    type="button"
+
+                <button type="button"
                     class="btn btn-secondary"
                     data-bs-dismiss="modal">
 
                     <i class="fas fa-times me-1"></i>
                     Close
+
                 </button>
+
             </div>
 
         </div>

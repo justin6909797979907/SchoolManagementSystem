@@ -1,15 +1,7 @@
-<?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-?>
-
 <?php include __DIR__ . '/../../../includes/sidebar.php'; ?>
 <?php include __DIR__ . '/../../../includes/header.php'; ?>
 
 <main class="main-content">
-
-    <!-- Success / Error Toast Notifications -->
     <?php
     $flashMessages = [
         'success' => $_SESSION['success'] ?? null,
@@ -46,7 +38,6 @@ if (session_status() === PHP_SESSION_NONE) {
             </div>
         <?php endif; ?>
     <?php endforeach; ?>
-
     <div class="container-fluid px-4">
 
         <h1 class="h3 mb-2 text-gray-800">Inventory</h1>
@@ -64,13 +55,11 @@ if (session_status() === PHP_SESSION_NONE) {
                 <div class="d-flex gap-2">
 
                     <button
-                        type="button"
                         class="btn btn-primary btn-sm"
                         data-bs-toggle="modal"
                         data-bs-target="#fpAddInventoryModal">
 
-                        <i class="fas fa-plus me-1"></i>
-                        Create New
+                        <i class="fas fa-plus me-1"></i> Create New
                     </button>
 
                     <a href="<?= BASE_URL ?>/fingerprint-inventory/inactive"
@@ -93,6 +82,7 @@ if (session_status() === PHP_SESSION_NONE) {
                         <tr>
                             <th>ID</th>
                             <th>Serial Number</th>
+                            <th>Image</th>
                             <th>Item Name</th>
                             <th>Category</th>
                             <th>Laboratory</th>
@@ -115,6 +105,49 @@ if (session_status() === PHP_SESSION_NONE) {
                                     <?= htmlspecialchars($row['serial_number'] ?? '') ?>
                                 </td>
 
+                                <!-- Inventory Image -->
+                                <td class="text-center">
+
+                                    <?php
+                                    $imagePath = !empty($row['image_path'])
+                                        ? BASE_URL . '/' . ltrim($row['image_path'], '/')
+                                        : BASE_URL . '/assets/images/no-image.png';
+
+                                    $safeImagePath = htmlspecialchars(
+                                        $imagePath,
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    );
+
+                                    $safeItemName = htmlspecialchars(
+                                        $row['item_name'] ?? '',
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    );
+                                    ?>
+
+                                    <a href="<?= $safeImagePath ?>"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title="Click to view full image">
+
+                                        <img
+                                            src="<?= $safeImagePath ?>"
+                                            alt="<?= $safeItemName ?>"
+                                            class="img-thumbnail inventory-image"
+                                            style="
+                                                width: 70px;
+                                                height: 70px;
+                                                object-fit: cover;
+                                                border-radius: 8px;
+                                                cursor: pointer;
+                                            "
+                                            onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/no-image.png';">
+
+                                    </a>
+
+                                </td>
+
                                 <td>
                                     <?= htmlspecialchars($row['item_name'] ?? '') ?>
                                 </td>
@@ -127,7 +160,9 @@ if (session_status() === PHP_SESSION_NONE) {
                                     <?= htmlspecialchars($row['laboratory'] ?? '') ?>
                                 </td>
 
+                                <!-- Inventory Condition -->
                                 <td>
+
                                     <?php
                                     $status = strtolower($row['status'] ?? 'working');
 
@@ -144,8 +179,10 @@ if (session_status() === PHP_SESSION_NONE) {
                                     <span class="badge bg-<?= $badgeClass ?>">
                                         <?= htmlspecialchars(ucwords($status)) ?>
                                     </span>
+
                                 </td>
 
+                                <!-- Actions -->
                                 <td>
 
                                     <div class="dropdown">
@@ -160,7 +197,6 @@ if (session_status() === PHP_SESSION_NONE) {
 
                                         <ul class="dropdown-menu">
 
-                                            <!-- View -->
                                             <li>
                                                 <a href="#"
                                                     class="dropdown-item viewBtn"
@@ -171,7 +207,6 @@ if (session_status() === PHP_SESSION_NONE) {
                                                 </a>
                                             </li>
 
-                                            <!-- Edit -->
                                             <li>
                                                 <a href="#"
                                                     class="dropdown-item editBtn"
@@ -186,7 +221,6 @@ if (session_status() === PHP_SESSION_NONE) {
                                                 <hr class="dropdown-divider">
                                             </li>
 
-                                            <!-- Deactivate -->
                                             <li>
                                                 <a href="<?= BASE_URL ?>/fingerprint-inventory/deactivate/<?= (int) $row['id'] ?>"
                                                     class="dropdown-item text-danger"
@@ -213,11 +247,10 @@ if (session_status() === PHP_SESSION_NONE) {
 
             </div>
         </div>
-
     </div>
 </main>
 
-<!-- Inventory Modals -->
+<!-- Fingerprint Inventory Modals -->
 <?php require __DIR__ . '/fpAddInventoryModal.php'; ?>
 <?php require __DIR__ . '/fpEditInventoryModal.php'; ?>
 <?php require __DIR__ . '/fpViewInventoryModal.php'; ?>
@@ -242,7 +275,7 @@ if (session_status() === PHP_SESSION_NONE) {
     const BASE_URL = "<?= BASE_URL ?>";
 </script>
 
-<!-- Fingerprint Inventory JS -->
+<!-- Fingerprint Inventory JavaScript -->
 <script src="<?= BASE_URL ?>/js/fpInventory.js"></script>
 
 <?php include __DIR__ . '/../../../includes/footer.php'; ?>

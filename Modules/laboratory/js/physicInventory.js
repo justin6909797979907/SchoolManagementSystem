@@ -1,6 +1,4 @@
-// ==========================================
-// TOAST NOTIFICATIONS
-// ==========================================
+// toast notifications
 
 const dismissToast = (toast) => {
   let hideTimer;
@@ -26,10 +24,8 @@ const dismissToast = (toast) => {
 
 document.querySelectorAll(".custom-toast").forEach(dismissToast);
 
-// ==========================================
-// IMAGE PREVIEW FUNCTION
-// ==========================================
 
+// image preview function
 function setupImagePreview(inputId, previewId) {
   const imageInput = document.getElementById(inputId);
   const imagePreview = document.getElementById(previewId);
@@ -84,10 +80,8 @@ function setupImagePreview(inputId, previewId) {
   });
 }
 
-// ==========================================
-// INITIALIZE IMAGE PREVIEWS
-// ==========================================
 
+// INITIALIZE IMAGE PREVIEWS
 document.addEventListener("DOMContentLoaded", function () {
   // ADD INVENTORY IMAGE PREVIEW
   setupImagePreview("item_image", "imagePreview");
@@ -96,10 +90,8 @@ document.addEventListener("DOMContentLoaded", function () {
   setupImagePreview("edit_item_image", "edit_item_image_preview");
 });
 
-// ==========================================
-// EDIT INVENTORY ITEM
-// ==========================================
 
+// EDIT INVENTORY ITEM
 document.addEventListener("click", function (e) {
   const editBtn = e.target.closest(".editBtn");
 
@@ -240,10 +232,8 @@ document.addEventListener("click", function (e) {
     return;
   }
 
-  // ==========================================
-  // ARCHIVE INVENTORY ITEM
-  // ==========================================
 
+  // ARCHIVE INVENTORY ITEM
   const deactivateBtn = e.target.closest(".deactivateBtn");
 
   if (deactivateBtn) {

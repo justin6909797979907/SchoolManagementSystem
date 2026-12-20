@@ -2,6 +2,42 @@
 <?php include __DIR__ . '/../../includes/header.php'; ?>
 
 <main class="main-content">
+    <?php
+    $flashMessages = [
+        'success' => $_SESSION['success'] ?? null,
+        'error'   => $_SESSION['error'] ?? null
+    ];
+
+    unset($_SESSION['success'], $_SESSION['error']);
+    ?>
+
+    <?php foreach ($flashMessages as $type => $message): ?>
+        <?php if (!empty($message)): ?>
+            <div class="custom-toast <?= $type ?>"
+                role="<?= $type === 'error' ? 'alert' : 'status' ?>">
+
+                <div class="toast-icon">
+                    <?= $type === 'success' ? '✓' : '!' ?>
+                </div>
+
+                <div class="toast-content">
+                    <div class="toast-title">
+                        <?= $type === 'success' ? 'Success!' : 'Something went wrong' ?>
+                    </div>
+
+                    <div class="toast-message">
+                        <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+                    </div>
+                </div>
+
+                <button type="button"
+                    class="toast-close"
+                    aria-label="Close notification">&times;</button>
+
+                <div class="toast-progress"></div>
+            </div>
+        <?php endif; ?>
+    <?php endforeach; ?>
     <div class="container-fluid px-4">
         <h1 class="h3 mb-2 text-gray-800">Inventory</h1>
         <p class="mb-4">Physics Laboratory</p>
@@ -56,7 +92,7 @@
                                 <td>
                                     <?= htmlspecialchars($row['serial_number'] ?? '') ?>
                                 </td>
-                           
+
                                 <td class="text-center">
                                     <?php
                                     $imagePath = !empty($row['image_path'])
@@ -68,9 +104,9 @@
                                     ?>
 
                                     <a href="<?= $safeImagePath ?>"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    title="Click to view full image">
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title="Click to view full image">
 
                                         <img
                                             src="<?= $safeImagePath ?>"
