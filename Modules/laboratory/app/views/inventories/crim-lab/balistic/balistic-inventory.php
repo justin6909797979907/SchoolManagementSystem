@@ -3,8 +3,8 @@
 
 <main class="main-content">
 
-    <!-- Success / Error Toast Notifications -->
     <?php
+    // Success / Error Toast Notifications
     $flashMessages = [
         'success' => $_SESSION['success'] ?? null,
         'error'   => $_SESSION['error'] ?? null
@@ -86,6 +86,7 @@
                         <tr>
                             <th>ID</th>
                             <th>Serial Number</th>
+                            <th>Image</th>
                             <th>Item Name</th>
                             <th>Category</th>
                             <th>Laboratory</th>
@@ -108,6 +109,48 @@
                                     <?= htmlspecialchars($row['serial_number'] ?? '') ?>
                                 </td>
 
+                                <!-- Inventory Image -->
+                                <td class="text-center">
+
+                                    <?php
+                                    $imagePath = !empty($row['image_path'])
+                                        ? BASE_URL . '/' . ltrim($row['image_path'], '/')
+                                        : BASE_URL . '/assets/images/no-image.png';
+
+                                    $safeImagePath = htmlspecialchars(
+                                        $imagePath,
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    );
+
+                                    $safeItemName = htmlspecialchars(
+                                        $row['item_name'] ?? '',
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    );
+                                    ?>
+
+                                    <a href="<?= $safeImagePath ?>"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title="Click to view full image">
+
+                                        <img
+                                            src="<?= $safeImagePath ?>"
+                                            alt="<?= $safeItemName ?>"
+                                            class="img-thumbnail inventory-image"
+                                            style="
+                                                width: 70px;
+                                                height: 70px;
+                                                object-fit: cover;
+                                                border-radius: 8px;
+                                                cursor: pointer;
+                                            "
+                                            onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/no-image.png';">
+                                    </a>
+
+                                </td>
+
                                 <td>
                                     <?= htmlspecialchars($row['item_name'] ?? '') ?>
                                 </td>
@@ -120,7 +163,9 @@
                                     <?= htmlspecialchars($row['laboratory'] ?? '') ?>
                                 </td>
 
+                                <!-- Condition -->
                                 <td>
+
                                     <?php
                                     $status = strtolower($row['status'] ?? 'working');
 
@@ -137,8 +182,10 @@
                                     <span class="badge bg-<?= $badgeClass ?>">
                                         <?= htmlspecialchars(ucwords($status)) ?>
                                     </span>
+
                                 </td>
 
+                                <!-- Actions -->
                                 <td>
 
                                     <div class="dropdown">
@@ -153,7 +200,6 @@
 
                                         <ul class="dropdown-menu">
 
-                                            <!-- View -->
                                             <li>
                                                 <a href="#"
                                                     class="dropdown-item viewBtn"
@@ -164,7 +210,6 @@
                                                 </a>
                                             </li>
 
-                                            <!-- Edit -->
                                             <li>
                                                 <a href="#"
                                                     class="dropdown-item editBtn"
@@ -179,7 +224,6 @@
                                                 <hr class="dropdown-divider">
                                             </li>
 
-                                            <!-- Deactivate -->
                                             <li>
                                                 <a href="<?= BASE_URL ?>/balistic-inventory/deactivate/<?= (int) $row['id'] ?>"
                                                     class="dropdown-item text-danger"
@@ -210,7 +254,7 @@
     </div>
 </main>
 
-<!-- Inventory Modals -->
+<!-- Ballistic Inventory Modals -->
 <?php require __DIR__ . '/balAddInventoryModal.php'; ?>
 <?php require __DIR__ . '/balEditInventoryModal.php'; ?>
 <?php require __DIR__ . '/balViewInventoryModal.php'; ?>
@@ -232,6 +276,7 @@
     const BASE_URL = "<?= BASE_URL ?>";
 </script>
 
+<!-- Ballistic Inventory JavaScript -->
 <script src="<?= BASE_URL ?>/js/balInventory.js"></script>
 
 <?php include __DIR__ . '/../../../includes/footer.php'; ?>

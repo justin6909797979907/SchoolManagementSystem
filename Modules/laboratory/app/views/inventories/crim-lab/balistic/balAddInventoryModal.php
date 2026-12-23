@@ -6,8 +6,9 @@
 
             <form
                 id="balAddInventoryForm"
+                method="POST"
                 action="<?= BASE_URL ?>/balistic-inventory/create"
-                method="POST">
+                enctype="multipart/form-data">
 
                 <div class="modal-header">
                     <h5 class="modal-title" id="balAddInventoryModalLabel">
@@ -37,6 +38,33 @@
                                 placeholder="e.g. BAL-EQP-0001"
                                 maxlength="100"
                                 required>
+                        </div>
+
+                        <!-- Equipment Image -->
+                        <div class="col-md-6">
+                            <label for="bal_item_image" class="form-label">
+                                Equipment Image
+                            </label>
+
+                            <input
+                                type="file"
+                                class="form-control"
+                                id="bal_item_image"
+                                name="item_image"
+                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+                            <div class="mt-3 text-center">
+                                <img
+                                    id="bal_imagePreview"
+                                    src=""
+                                    alt="Image Preview"
+                                    class="img-thumbnail d-none"
+                                    style="
+                                        width: 200px;
+                                        height: 200px;
+                                        object-fit: contain;
+                                    ">
+                            </div>
                         </div>
 
                         <!-- Item Name -->
@@ -106,6 +134,7 @@
                                 <option value="under maintenance">Under Maintenance</option>
                                 <option value="damage">Damage</option>
                                 <option value="unavailable">Unavailable</option>
+
                             </select>
                         </div>
 
@@ -113,14 +142,16 @@
 
                     <div class="alert alert-info mt-3 mb-0">
                         <i class="fas fa-info-circle me-2"></i>
-                        Register each physical item separately. Multiple
-                        items of the same type should have separate records
-                        with unique serial numbers.
+
+                        Register each physical item separately. For example,
+                        multiple ballistic laboratory equipment items should
+                        have separate records with unique serial numbers.
                     </div>
 
                 </div>
 
                 <div class="modal-footer">
+
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-save me-1"></i>
                         Save Item
@@ -130,6 +161,7 @@
                         data-bs-dismiss="modal">
                         Cancel
                     </button>
+
                 </div>
 
             </form>
@@ -137,3 +169,58 @@
         </div>
     </div>
 </div>
+
+<!-- IMAGE PREVIEW SCRIPT -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const imageInput = document.getElementById('bal_item_image');
+        const imagePreview = document.getElementById('bal_imagePreview');
+
+        if (imageInput && imagePreview) {
+
+            imageInput.addEventListener('change', function() {
+
+                const file = this.files[0];
+
+                if (file) {
+
+                    const allowedTypes = [
+                        'image/jpeg',
+                        'image/png',
+                        'image/webp'
+                    ];
+
+                    if (!allowedTypes.includes(file.type)) {
+
+                        alert('Please select a valid JPG, PNG, or WEBP image.');
+
+                        this.value = '';
+                        imagePreview.src = '';
+                        imagePreview.classList.add('d-none');
+
+                        return;
+                    }
+
+                    const reader = new FileReader();
+
+                    reader.onload = function(e) {
+                        imagePreview.src = e.target.result;
+                        imagePreview.classList.remove('d-none');
+                    };
+
+                    reader.readAsDataURL(file);
+
+                } else {
+
+                    imagePreview.src = '';
+                    imagePreview.classList.add('d-none');
+
+                }
+
+            });
+
+        }
+
+    });
+</script>
