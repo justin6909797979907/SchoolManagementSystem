@@ -1,30 +1,31 @@
 <?php
 
-// session initialization
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// check authentication
+// Redirect authenticated users
 if (!empty($_SESSION['user_id'])) {
-    header("Location: " . BASE_URL . "");
+    header("Location: " . BASE_URL);
     exit;
 }
 
-// login error message
+// Login error
 $error = $_SESSION['login_error'] ?? '';
-
 unset($_SESSION['login_error']);
 
+// Password reset success
+$success = $_SESSION['reset_success'] ?? '';
+unset($_SESSION['reset_success']);
 
-// remember username
+// Remember username
 $oldUsername = $_SESSION['old_username']
     ?? $_COOKIE['remember_username']
     ?? '';
 
 unset($_SESSION['old_username']);
 
-//html escape function for login page
+// Escape output
 function escapeLogin($value)
 {
     return htmlspecialchars(
@@ -36,41 +37,18 @@ function escapeLogin($value)
 
 ?>
 
-<?php
-
-$success = $_SESSION['reset_success'] ?? '';
-
-unset($_SESSION['reset_success']);
-
-?>
-
-<?php if (!empty($success)): ?>
-
-    <div class="login-success">
-
-        <i class="bi bi-check-circle"></i>
-
-        <span>
-            <?= escapeLogin($success) ?>
-        </span>
-
-    </div>
-
-<?php endif; ?>
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Login | Laboratory Management System</title>
 
-    <!-- AUTH CSS -->
     <link rel="stylesheet"
-        href="<?= BASE_URL ?>/css/auth.css?v=1">
-    <!-- BOOTSTRAP ICONS -->
+        href="<?= BASE_URL ?>/css/auth.css?v=2">
+
     <link rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
@@ -80,158 +58,172 @@ unset($_SESSION['reset_success']);
 
     <div class="login-container">
 
-        <div class="login-card">
+        <!-- LEFT PANEL -->
+        <section class="login-left">
 
-            <!-- LOGO -->
-            <div class="login-logo">
+            <div class="login-card">
 
-                <img
-                    src="<?= BASE_URL ?>/assets/bcp-logo.png"
-                    alt="BCP Logo">
-
-            </div>
-
-            <!-- SYSTEM INFORMATION -->
-            <div class="login-header">
-
-                <h2>Laboratory Management System</h2>
-
-                <p>Bestlink College of the Philippines</p>
-
-                <span>Sign in to access your account</span>
-
-            </div>
-
-            <!-- ERROR MESSAGE -->
-            <?php if (!empty($error)): ?>
-
-                <div class="login-error">
-
-                    <i class="bi bi-exclamation-circle"></i>
-
-                    <span>
-                        <?= escapeLogin($error) ?>
-                    </span>
-
+                <!-- LOGO -->
+                <div class="login-logo">
+                    <img
+                        src="<?= BASE_URL ?>/assets/bcp-logo.png"
+                        alt="BCP Logo">
                 </div>
 
-            <?php endif; ?>
+                <!-- LOGIN HEADING -->
+                <div class="login-header">
+                    <h2>Sign in</h2>
+                </div>
 
-            <!-- LOGIN FORM -->
-            <form
-                action="<?= BASE_URL ?>/login"
-                method="POST"
-                autocomplete="on">
+                <!-- SUCCESS MESSAGE -->
+                <?php if (!empty($success)): ?>
+                    <div class="login-success">
+                        <i class="bi bi-check-circle"></i>
+                        <span><?= escapeLogin($success) ?></span>
+                    </div>
+                <?php endif; ?>
 
-                <!-- CSRF TOKEN WILL BE ADDED IN A LATER STEP -->
+                <!-- ERROR MESSAGE -->
+                <?php if (!empty($error)): ?>
+                    <div class="login-error">
+                        <i class="bi bi-exclamation-circle"></i>
+                        <span><?= escapeLogin($error) ?></span>
+                    </div>
+                <?php endif; ?>
 
-                <!-- USERNAME -->
-                <div class="form-group">
+                <!-- LOGIN FORM -->
+                <form
+                    action="<?= BASE_URL ?>/login"
+                    method="POST"
+                    autocomplete="on">
 
-                    <label for="username">
-                        Username
-                    </label>
+                    <!-- USERNAME -->
+                    <div class="form-group">
 
-                    <div class="input-wrapper">
+                        <label for="username">
+                            Username <span>*</span>
+                        </label>
 
-                        <i class="bi bi-person"></i>
+                        <div class="input-wrapper">
 
-                        <input
-                            type="text"
-                            id="username"
-                            name="username"
-                            placeholder="Enter your username"
-                            value="<?= escapeLogin($oldUsername) ?>"
-                            autocomplete="username"
-                            required
-                            autofocus>
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                placeholder="Enter your username"
+                                value="<?= escapeLogin($oldUsername) ?>"
+                                autocomplete="username"
+                                required
+                                autofocus>
+
+                        </div>
 
                     </div>
 
-                </div>
+                    <!-- PASSWORD -->
+                    <div class="form-group">
 
-                <!-- PASSWORD -->
-                <div class="form-group">
+                        <label for="password">
+                            Password <span>*</span>
+                        </label>
 
-                    <label for="password">
-                        Password
-                    </label>
+                        <div class="input-wrapper">
 
-                    <div class="input-wrapper">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required>
 
-                        <i class="bi bi-lock"></i>
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                id="togglePassword"
+                                aria-label="Show password">
 
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="Enter your password"
-                            autocomplete="current-password"
-                            required>
+                                <i class="bi bi-eye"></i>
 
-                        <button
-                            type="button"
-                            class="toggle-password"
-                            id="togglePassword"
-                            aria-label="Show password">
+                            </button>
 
-                            <i class="bi bi-eye"></i>
-
-                        </button>
+                        </div>
 
                     </div>
 
+                    <!-- LOGIN OPTIONS -->
+                    <div class="login-options">
+
+                        <label class="remember-option">
+
+                            <input
+                                type="checkbox"
+                                name="remember_username"
+                                value="1"
+                                <?= !empty($oldUsername) ? 'checked' : '' ?>>
+
+                            <span>Remember username</span>
+
+                        </label>
+
+                        <a href="<?= BASE_URL ?>/forgot-password">
+                            Forgot Password?
+                        </a>
+
+                    </div>
+
+                    <!-- LOGIN BUTTON -->
+                    <button
+                        type="submit"
+                        class="login-button">
+
+                        <span>Sign in</span>
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </button>
+
+                </form>
+
+                <!-- FOOTER -->
+                <div class="login-footer">
+
+                    <p>
+                        &copy; <?= date('Y') ?>
+                        Bestlink College of the Philippines
+                    </p>
+
+                    <span>Laboratory Management System</span>
+
                 </div>
-
-
-                <!-- LOGIN OPTIONS -->
-                <div class="login-options">
-
-                    <label>
-                        <input
-                            type="checkbox"
-                            name="remember_username"
-                            value="1"
-                            <?= !empty($oldUsername) ? 'checked' : '' ?>>
-                        Remember username
-                    </label>
-
-                    <a href="<?= BASE_URL ?>/forgot-password"
-                        class="forgot-password">
-                        Forgot Password?
-                    </a>
-
-                </div>
-
-
-                <!-- LOGIN BUTTON -->
-                <button
-                    type="submit"
-                    class="login-button">
-
-                    <span>Sign In</span>
-
-                    <i class="bi bi-arrow-right"></i>
-
-                </button>
-
-            </form>
-
-            <!-- FOOTER -->
-            <div class="login-footer">
-
-                <p>
-                    &copy; <?= date('Y') ?>
-                    Bestlink College of the Philippines
-                </p>
-
-                <span>
-                    Laboratory Management System
-                </span>
 
             </div>
 
-        </div>
+        </section>
+
+        <!-- RIGHT PANEL -->
+        <section class="login-right">
+
+            <div class="right-decoration circle-one"></div>
+            <div class="right-decoration circle-two"></div>
+            <div class="right-decoration circle-three"></div>
+
+            <div class="dot-pattern"></div>
+
+            <div class="right-content">
+
+                <h1>
+                    Student Management<br>
+                    System
+                </h1>
+
+                <a href="#" class="admission-link">
+                    Student admission click here
+                </a>
+
+            </div>
+
+        </section>
 
     </div>
 
