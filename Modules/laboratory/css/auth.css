@@ -515,3 +515,325 @@ body {
     }
 
 }
+
+
+/* ========================================
+   LOGIN COOLDOWN
+======================================== */
+
+.cooldown-container {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px;
+    margin-bottom: 22px;
+    background: #fff1f0;
+    border: 1px solid #ffc9c5;
+    border-radius: 10px;
+    animation: cooldownFadeIn 0.3s ease;
+}
+
+.cooldown-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fee2e2;
+    color: #dc2626;
+    border-radius: 50%;
+    font-size: 19px;
+}
+
+.cooldown-message {
+    flex: 1;
+}
+
+.cooldown-message strong {
+    display: block;
+    color: #991b1b;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.cooldown-message p {
+    color: #7f1d1d;
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.cooldown-timer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 55px;
+    padding: 7px;
+    background: #dc2626;
+    color: #fff;
+    border-radius: 8px;
+}
+
+.cooldown-timer span {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.cooldown-timer small {
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.login-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@keyframes cooldownFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+
+/* ========================================
+   FORGOT PASSWORD PAGE
+======================================== */
+
+.forgot-card {
+    max-width: 480px;
+}
+
+/* Header */
+.forgot-header {
+    margin-bottom: 28px;
+}
+
+.forgot-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf0ff;
+    color: #25428d;
+    border-radius: 18px;
+    font-size: 30px;
+}
+
+.forgot-header h2 {
+    margin-bottom: 8px;
+}
+
+.forgot-subtitle {
+    font-size: 14px;
+    font-weight: 600;
+    color: #25428d;
+    margin: 0 0 8px;
+}
+
+.forgot-header > span {
+    display: block;
+    max-width: 340px;
+    margin: 0 auto;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Email input */
+.forgot-card .input-wrapper {
+    position: relative;
+}
+
+.forgot-card .input-wrapper > i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #25428d;
+    font-size: 17px;
+    pointer-events: none;
+}
+
+.forgot-card .input-wrapper input {
+    padding-left: 45px;
+}
+
+/* Messages */
+.forgot-card .login-success,
+.forgot-card .login-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.forgot-card .login-success i,
+.forgot-card .login-error i {
+    margin-top: 1px;
+    flex-shrink: 0;
+}
+
+/* Back to login */
+.forgot-back {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.forgot-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #25428d;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.forgot-back a:hover {
+    color: #1a3068;
+    gap: 12px;
+}
+
+/* Right panel */
+.forgot-right-icon {
+    width: 85px;
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    color: #fff;
+    font-size: 42px;
+}
+
+.right-content > p {
+    max-width: 390px;
+    margin-top: 20px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.recovery-features {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 35px;
+}
+
+.recovery-features div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 13px;
+}
+
+.recovery-features i {
+    color: #9ee6bd;
+    font-size: 17px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+    .forgot-card {
+        width: 100%;
+        max-width: 480px;
+    }
+
+    .forgot-icon {
+        width: 58px;
+        height: 58px;
+        font-size: 26px;
+    }
+
+    .right-content > p {
+        font-size: 13px;
+    }
+
+}
+
+
+
+/* ========================================
+   RESET PASSWORD PAGE
+======================================== */
+
+.login-header p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 7px 0 4px;
+}
+
+.password-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #64748b;
+    font-size: 12px;
+    margin-top: -10px;
+    margin-bottom: 20px;
+}
+
+.password-hint i {
+    color: #25428d;
+    font-size: 14px;
+}
+
+.back-to-login {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.back-to-login a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #25428d;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.back-to-login a:hover {
+    color: #162d68;
+    text-decoration: underline;
+}
+
+/* RESET PASSWORD RESPONSIVENESS */
+@media (max-width: 768px) {
+
+    .login-left {
+        width: 100%;
+    }
+
+    .login-right {
+        display: none;
+    }
+
+}

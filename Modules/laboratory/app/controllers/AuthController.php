@@ -13,112 +13,163 @@ class AuthController
     }
 
     /**
-     * Process login
+     * Process login with 3 failed attempts and 30-second cooldown
      */
 
-    public function login()
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header("Location: " . BASE_URL . "/login");
-            exit;
-        }
-
-        require_once __DIR__ . '/../helpers/MailHelper.php';
-
-        $username = trim($_POST['username'] ?? '');
-        $password = $_POST['password'] ?? '';
-
-        // Validate empty fields
-        if ($username === '' || $password === '') {
-            $_SESSION['login_error'] =
-                "Please enter your username and password.";
-
-            $_SESSION['old_username'] = $username;
-
-            header("Location: " . BASE_URL . "/login");
-            exit;
-        }
-
-        // Find account
-        $user = $this->auth->findByUsername($username);
-
-        // Account does not exist
-        if (!$user) {
-            $_SESSION['login_error'] =
-                "Invalid username or password.";
-
-            $_SESSION['old_username'] = $username;
-
-            header("Location: " . BASE_URL . "/login");
-            exit;
-        }
-
-        // Check inactive account
-        if ((int) $user['is_active'] !== 1) {
-            $_SESSION['login_error'] =
-                "Your account is inactive. Please contact the administrator.";
-
-            $_SESSION['old_username'] = $username;
-
-            header("Location: " . BASE_URL . "/login");
-            exit;
-        }
-
-        // Verify password
-        if (!$this->auth->verifyPassword(
-            $password,
-            $user['password']
-        )) {
-
-            // Increase failed login attempts
-            $attemptData =
-                $this->auth->incrementFailedLoginAttempts($user['id']);
-
-            $attempts = (int) $attemptData['failed_login_attempts'];
-
-            // Send email after 3 failed attempts
-            if (
-                $attempts >= 3 &&
-                empty($attemptData['failed_login_notified_at'])
-            ) {
-
-                $emailSent = sendFailedLoginNotification($user);
-
-                // Record notification only when email succeeds
-                if ($emailSent) {
-                    $this->auth->markFailedLoginNotificationSent(
-                        $user['id']
-                    );
-                }
-            }
-
-            $_SESSION['login_error'] =
-                "Invalid username or password.";
-
-            $_SESSION['old_username'] = $username;
-
-            header("Location: " . BASE_URL . "/login");
-            exit;
-        }
-
-        // Successful login: reset failed attempts
-        $this->auth->resetFailedLoginAttempts($user['id']);
-
-        // Regenerate session
-        session_regenerate_id(true);
-
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['user_name'] = $user['full_name'];
-        $_SESSION['username'] = $user['username'];
-        $_SESSION['user_role'] = $user['role'];
-        $_SESSION['user_email'] = $user['email'];
-
-        // Update last login
-        $this->auth->updateLastLogin($user['id']);
-
-        header("Location: " . BASE_URL);
+public function login()
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        header("Location: " . BASE_URL . "/login");
         exit;
     }
+
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    // Validate empty fields
+    if ($username === '' || $password === '') {
+
+        $_SESSION['login_error'] =
+            "Please enter your username and password.";
+
+        $_SESSION['old_username'] = $username;
+
+        header("Location: " . BASE_URL . "/login");
+        exit;
+    }
+
+    // Find account
+    $user = $this->auth->findByUsername($username);
+
+    // Account does not exist
+    if (!$user) {
+
+        $_SESSION['login_error'] =
+            "Invalid username or password.";
+
+        $_SESSION['old_username'] = $username;
+
+        header("Location: " . BASE_URL . "/login");
+        exit;
+    }
+
+    // Check inactive account
+    if ((int) $user['is_active'] !== 1) {
+
+        $_SESSION['login_error'] =
+            "Your account is inactive. Please contact the administrator.";
+
+        $_SESSION['old_username'] = $username;
+
+        header("Location: " . BASE_URL . "/login");
+        exit;
+    }
+
+    // Reset expired cooldown
+    $this->auth->resetExpiredLoginLock($user['id']);
+
+    // Check active cooldown BEFORE password verification
+    $lock = $this->auth->getLoginLockStatus($user['id']);
+
+    if ((int) $lock['is_locked'] === 1) {
+
+        $remaining = max(1, (int) $lock['remaining_seconds']);
+
+        $_SESSION['login_error'] =
+            "Too many failed login attempts. Your account is temporarily locked.";
+
+        $_SESSION['login_cooldown'] = $remaining;
+        $_SESSION['old_username'] = $username;
+
+        header("Location: " . BASE_URL . "/login");
+        exit;
+    }
+
+    // Verify password
+    if (!$this->auth->verifyPassword(
+        $password,
+        $user['password']
+    )) {
+
+        // Increment failed login attempts
+        $attemptData =
+            $this->auth->incrementFailedLoginAttempts($user['id']);
+
+        $attempts = (int) $attemptData['failed_login_attempts'];
+
+        // Send email notification after 3 failed attempts
+        if (
+            $attempts >= 3 &&
+            empty($attemptData['failed_login_notified_at'])
+        ) {
+
+            $emailSent = sendFailedLoginNotification($user);
+
+            // Mark notification only when email succeeds
+            if ($emailSent) {
+
+                $this->auth->markFailedLoginNotificationSent(
+                    $user['id']
+                );
+            }
+        }
+
+        // Check if cooldown has started
+        $lock = $this->auth->getLoginLockStatus($user['id']);
+
+        if ((int) $lock['is_locked'] === 1) {
+
+            $remaining = max(1, (int) $lock['remaining_seconds']);
+
+            $_SESSION['login_error'] =
+                "Too many failed login attempts. Your account is temporarily locked.";
+
+            // IMPORTANT: Pass countdown to login page
+            $_SESSION['login_cooldown'] = $remaining;
+
+        } else {
+
+            $remainingAttempts = max(0, 3 - $attempts);
+
+            $_SESSION['login_error'] =
+                "Invalid username or password. You have "
+                . $remainingAttempts
+                . " attempt(s) remaining.";
+
+            // Remove any previous countdown
+            unset($_SESSION['login_cooldown']);
+        }
+
+        $_SESSION['old_username'] = $username;
+
+        header("Location: " . BASE_URL . "/login");
+        exit;
+    }
+
+    // Successful login: reset all failed login tracking
+    $this->auth->resetFailedLoginAttempts($user['id']);
+
+    // Clear cooldown session
+    unset($_SESSION['login_cooldown']);
+
+    // Regenerate session ID
+    session_regenerate_id(true);
+
+    // Store authenticated user information
+    $_SESSION['user_id'] = $user['id'];
+    $_SESSION['user_name'] = $user['full_name'];
+    $_SESSION['username'] = $user['username'];
+    $_SESSION['user_role'] = $user['role'];
+    $_SESSION['user_email'] = $user['email'];
+
+    // Update last login
+    $this->auth->updateLastLogin($user['id']);
+
+    // Redirect to home
+    header("Location: " . BASE_URL);
+    exit;
+}
+
 
 
 
@@ -145,7 +196,7 @@ class AuthController
     public function sendPasswordReset()
     {
         error_log("FORGOT PASSWORD: sendPasswordReset() reached.");
-        
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header("Location: " . BASE_URL . "/forgot-password");
             exit;

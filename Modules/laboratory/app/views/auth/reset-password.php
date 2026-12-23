@@ -4,10 +4,11 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Reset error
 $error = $_SESSION['reset_error'] ?? '';
-
 unset($_SESSION['reset_error']);
 
+// Escape output
 function escapeReset($value)
 {
     return htmlspecialchars(
@@ -32,7 +33,7 @@ function escapeReset($value)
     <title>Reset Password | Laboratory Management System</title>
 
     <link rel="stylesheet"
-        href="<?= BASE_URL ?>/css/auth.css">
+        href="<?= BASE_URL ?>/css/auth.css?v=2">
 
     <link rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -43,154 +44,205 @@ function escapeReset($value)
 
     <div class="login-container">
 
-        <div class="login-card">
+        <!-- LEFT PANEL -->
+        <section class="login-left">
 
-            <div class="login-logo">
+            <div class="login-card">
 
-                <img
-                    src="<?= BASE_URL ?>/assets/bcp-logo.png"
-                    alt="BCP Logo">
+                <!-- LOGO -->
+                <div class="login-logo">
 
-            </div>
-
-            <div class="login-header">
-
-                <h2>Create New Password</h2>
-
-                <p>Laboratory Management System</p>
-
-                <span>
-                    Enter your new password below.
-                </span>
-
-            </div>
-
-            <?php if (!empty($error)): ?>
-
-                <div class="login-error">
-
-                    <i class="bi bi-exclamation-circle"></i>
-
-                    <?= escapeReset($error) ?>
+                    <img
+                        src="<?= BASE_URL ?>/assets/bcp-logo.png"
+                        alt="BCP Logo">
 
                 </div>
 
-            <?php endif; ?>
+                <!-- HEADING -->
+                <div class="login-header">
 
-            <form
-                action="<?= BASE_URL ?>/reset-password/update"
-                method="POST">
+                    <h2>Create New Password</h2>
 
-                <input
-                    type="hidden"
-                    name="token"
-                    value="<?= escapeReset($token) ?>">
+                    <p>Laboratory Management System</p>
 
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="<?= escapeReset(
-                                $_SESSION['reset_password_csrf'] ?? ''
-                            ) ?>">
+                    <span>
+                        Enter your new password below.
+                    </span>
 
-                <!-- NEW PASSWORD -->
+                </div>
 
-                <div class="form-group">
+                <!-- ERROR MESSAGE -->
+                <?php if (!empty($error)): ?>
 
-                    <label for="password">
-                        New Password
-                    </label>
+                    <div class="login-error">
 
-                    <div class="input-wrapper">
+                        <i class="bi bi-exclamation-circle"></i>
 
-                        <i class="bi bi-lock"></i>
-
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="Enter new password"
-                            minlength="8"
-                            autocomplete="new-password"
-                            required>
-
-                        <button
-                            type="button"
-                            class="toggle-password"
-                            data-target="password"
-                            aria-label="Show password">
-
-                            <i class="bi bi-eye"></i>
-
-                        </button>
+                        <span><?= escapeReset($error) ?></span>
 
                     </div>
 
-                </div>
+                <?php endif; ?>
 
-                <!-- CONFIRM PASSWORD -->
+                <!-- RESET PASSWORD FORM -->
+                <form
+                    action="<?= BASE_URL ?>/reset-password/update"
+                    method="POST"
+                    autocomplete="off">
 
-                <div class="form-group">
+                    <!-- TOKEN -->
+                    <input
+                        type="hidden"
+                        name="token"
+                        value="<?= escapeReset($token ?? '') ?>">
 
-                    <label for="confirm_password">
-                        Confirm New Password
-                    </label>
+                    <!-- CSRF TOKEN -->
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= escapeReset(
+                            $_SESSION['reset_password_csrf'] ?? ''
+                        ) ?>">
 
-                    <div class="input-wrapper">
+                    <!-- NEW PASSWORD -->
+                    <div class="form-group">
 
-                        <i class="bi bi-lock-fill"></i>
+                        <label for="password">
+                            New Password <span>*</span>
+                        </label>
 
-                        <input
-                            type="password"
-                            id="confirm_password"
-                            name="confirm_password"
-                            placeholder="Confirm new password"
-                            minlength="8"
-                            autocomplete="new-password"
-                            required>
+                        <div class="input-wrapper">
 
-                        <button
-                            type="button"
-                            class="toggle-password"
-                            data-target="confirm_password"
-                            aria-label="Show password">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter new password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required>
 
-                            <i class="bi bi-eye"></i>
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="password"
+                                aria-label="Show password">
 
-                        </button>
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
 
                     </div>
 
+                    <!-- CONFIRM PASSWORD -->
+                    <div class="form-group">
+
+                        <label for="confirm_password">
+                            Confirm New Password <span>*</span>
+                        </label>
+
+                        <div class="input-wrapper">
+
+                            <input
+                                type="password"
+                                id="confirm_password"
+                                name="confirm_password"
+                                placeholder="Confirm new password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required>
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="confirm_password"
+                                aria-label="Show password">
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PASSWORD REQUIREMENT -->
+                    <p class="password-hint">
+                        <i class="bi bi-info-circle"></i>
+                        Password must contain at least 8 characters.
+                    </p>
+
+                    <!-- SUBMIT BUTTON -->
+                    <button
+                        type="submit"
+                        class="login-button">
+
+                        <span>Reset Password</span>
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </button>
+
+                </form>
+
+                <!-- BACK TO LOGIN -->
+                <div class="back-to-login">
+
+                    <a href="<?= BASE_URL ?>/login">
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Login
+                    </a>
+
                 </div>
 
-                <p class="password-hint">
-                    Password must contain at least 8 characters.
-                </p>
+                <!-- FOOTER -->
+                <div class="login-footer">
 
-                <button
-                    type="submit"
-                    class="login-button">
+                    <p>
+                        &copy; <?= date('Y') ?>
+                        Bestlink College of the Philippines
+                    </p>
 
-                    <span>Reset Password</span>
+                    <span>Laboratory Management System</span>
 
-                    <i class="bi bi-arrow-right"></i>
-
-                </button>
-
-            </form>
-
-            <div class="login-footer">
-
-                <span>
-                    Laboratory Management System
-                </span>
+                </div>
 
             </div>
 
-        </div>
+        </section>
+
+        <!-- RIGHT PANEL -->
+        <section class="login-right">
+
+            <!-- DECORATIVE CIRCLES -->
+            <div class="right-decoration circle-one"></div>
+            <div class="right-decoration circle-two"></div>
+            <div class="right-decoration circle-three"></div>
+
+            <!-- DOT PATTERN -->
+            <div class="dot-pattern"></div>
+
+            <!-- RIGHT CONTENT -->
+            <div class="right-content">
+
+                <h1>
+                    Student Management<br>
+                    System
+                </h1>
+
+                <a href="#" class="admission-link">
+                    Student admission click here
+                </a>
+
+            </div>
+
+        </section>
 
     </div>
 
+    <!-- SHOW / HIDE PASSWORD -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
 

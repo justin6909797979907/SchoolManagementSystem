@@ -85,30 +85,39 @@ class Auth
 
 
     /**
-     * Increment failed login attempts
+     * Increment failed login attempts.
+     * Lock the account for 30 seconds on the third consecutive failure.
+     * locked_until is assigned first so the CASE uses the old attempt count.
      */
     public function incrementFailedLoginAttempts($userId)
     {
         $sql = "UPDATE lab_users
-            SET failed_login_attempts = failed_login_attempts + 1
-            WHERE id = :id";
+                SET locked_until = CASE
+                        WHEN COALESCE(failed_login_attempts, 0) + 1 >= 3
+                        THEN DATE_ADD(NOW(), INTERVAL 30 SECOND)
+                        ELSE NULL
+                    END,
+                    failed_login_attempts =
+                        COALESCE(failed_login_attempts, 0) + 1
+                WHERE id = :id";
 
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([':id' => $userId]);
 
         return $this->getFailedLoginAttempts($userId);
     }
-
     /**
-     * Get failed login attempt information
+     * Get failed login attempt information.
      */
     public function getFailedLoginAttempts($userId)
     {
-        $sql = "SELECT failed_login_attempts,
-                   failed_login_notified_at
-            FROM lab_users
-            WHERE id = :id
-            LIMIT 1";
+        $sql = "SELECT
+                    failed_login_attempts,
+                    failed_login_notified_at,
+                    locked_until
+                FROM lab_users
+                WHERE id = :id
+                LIMIT 1";
 
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([':id' => $userId]);
@@ -136,10 +145,31 @@ class Auth
     {
         $sql = "UPDATE lab_users
             SET failed_login_attempts = 0,
-                failed_login_notified_at = NULL
+                failed_login_notified_at = NULL,
+                locked_until = NULL
             WHERE id = :id";
 
         $stmt = $this->conn->prepare($sql);
+
+        return $stmt->execute([
+            ':id' => $userId
+        ]);
+    }
+    /**
+     * Reset the attempt counter and notification marker after cooldown expires.
+     */
+    public function resetExpiredLoginLock($userId)
+    {
+        $sql = "UPDATE lab_users
+                SET failed_login_attempts = 0,
+                    failed_login_notified_at = NULL,
+                    locked_until = NULL
+                WHERE id = :id
+                AND locked_until IS NOT NULL
+                AND locked_until <= NOW()";
+
+        $stmt = $this->conn->prepare($sql);
+
         return $stmt->execute([':id' => $userId]);
     }
 
@@ -372,5 +402,35 @@ class Auth
         // Redirect to login
         header("Location: " . BASE_URL . "/login");
         exit;
+    }
+
+    /**
+     * Return whether the account is locked and the remaining cooldown seconds.
+     */
+    public function getLoginLockStatus($userId)
+    {
+        $sql = "SELECT
+                    failed_login_attempts,
+                    locked_until,
+                    CASE
+                        WHEN locked_until > NOW() THEN 1
+                        ELSE 0
+                    END AS is_locked,
+                    CASE
+                        WHEN locked_until > NOW()
+                        THEN GREATEST(
+                            1,
+                            TIMESTAMPDIFF(SECOND, NOW(), locked_until)
+                        )
+                        ELSE 0
+                    END AS remaining_seconds
+                FROM lab_users
+                WHERE id = :id
+                LIMIT 1";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':id' => $userId]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 }
