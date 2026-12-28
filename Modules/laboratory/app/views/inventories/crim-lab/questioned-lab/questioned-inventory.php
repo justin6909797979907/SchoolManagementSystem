@@ -93,6 +93,7 @@ if (session_status() === PHP_SESSION_NONE) {
                         <tr>
                             <th>ID</th>
                             <th>Serial Number</th>
+                            <th>Image</th>
                             <th>Item Name</th>
                             <th>Category</th>
                             <th>Laboratory</th>
@@ -115,6 +116,48 @@ if (session_status() === PHP_SESSION_NONE) {
                                     <?= htmlspecialchars($row['serial_number'] ?? '') ?>
                                 </td>
 
+                                <!-- Inventory Image -->
+                                <td class="text-center">
+
+                                    <?php
+                                    $imagePath = !empty($row['image_path'])
+                                        ? BASE_URL . '/' . ltrim($row['image_path'], '/')
+                                        : BASE_URL . '/assets/images/no-image.png';
+
+                                    $safeImagePath = htmlspecialchars(
+                                        $imagePath,
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    );
+
+                                    $safeItemName = htmlspecialchars(
+                                        $row['item_name'] ?? '',
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    );
+                                    ?>
+
+                                    <a href="<?= $safeImagePath ?>"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title="Click to view full image">
+
+                                        <img
+                                            src="<?= $safeImagePath ?>"
+                                            alt="<?= $safeItemName ?>"
+                                            class="img-thumbnail inventory-image"
+                                            style="
+                                                width: 70px;
+                                                height: 70px;
+                                                object-fit: cover;
+                                                border-radius: 8px;
+                                                cursor: pointer;
+                                            "
+                                            onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/no-image.png';">
+                                    </a>
+
+                                </td>
+
                                 <td>
                                     <?= htmlspecialchars($row['item_name'] ?? '') ?>
                                 </td>
@@ -127,7 +170,9 @@ if (session_status() === PHP_SESSION_NONE) {
                                     <?= htmlspecialchars($row['laboratory'] ?? '') ?>
                                 </td>
 
+                                <!-- Condition -->
                                 <td>
+
                                     <?php
                                     $status = strtolower($row['status'] ?? 'working');
 
@@ -144,8 +189,10 @@ if (session_status() === PHP_SESSION_NONE) {
                                     <span class="badge bg-<?= $badgeClass ?>">
                                         <?= htmlspecialchars(ucwords($status)) ?>
                                     </span>
+
                                 </td>
 
+                                <!-- Actions -->
                                 <td>
 
                                     <div class="dropdown">
@@ -217,7 +264,7 @@ if (session_status() === PHP_SESSION_NONE) {
     </div>
 </main>
 
-<!-- Inventory Modals -->
+<!-- Questioned Documents Inventory Modals -->
 <?php require __DIR__ . '/qdAddInventoryModal.php'; ?>
 <?php require __DIR__ . '/qdEditInventoryModal.php'; ?>
 <?php require __DIR__ . '/qdViewInventoryModal.php'; ?>
@@ -242,7 +289,7 @@ if (session_status() === PHP_SESSION_NONE) {
     const BASE_URL = "<?= BASE_URL ?>";
 </script>
 
-<!-- Questioned Documents Inventory JS -->
+<!-- Questioned Documents Inventory JavaScript -->
 <script src="<?= BASE_URL ?>/js/qdInventory.js"></script>
 
 <?php include __DIR__ . '/../../../includes/footer.php'; ?>
