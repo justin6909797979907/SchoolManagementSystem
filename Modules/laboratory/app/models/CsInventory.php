@@ -12,7 +12,7 @@ class CsInventory
         $this->db = Database::connect();
     }
 
-    // GET ALL ACTIVE INVENTORY ITEMS
+    // Get all ACTIVE inventory items
     public function getAll()
     {
         $sql = "SELECT *
@@ -26,7 +26,7 @@ class CsInventory
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // GET ALL INACTIVE INVENTORY ITEMS
+    // Get all INACTIVE inventory items
     public function getInactive()
     {
         $sql = "SELECT *
@@ -40,7 +40,7 @@ class CsInventory
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // GET INVENTORY ITEM BY ID
+    // Get one inventory item by ID
     // Includes inactive records for viewing
     public function getById($id)
     {
@@ -58,13 +58,14 @@ class CsInventory
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    // CREATE ONE PHYSICAL INVENTORY ITEM
+    // Create ONE Crime Scene inventory item
     public function create($data)
     {
         $sql = "INSERT INTO {$this->table}
                 (
                     serial_number,
                     item_name,
+                    image_path,
                     category,
                     laboratory,
                     status,
@@ -74,6 +75,7 @@ class CsInventory
                 (
                     :serial_number,
                     :item_name,
+                    :image_path,
                     :category,
                     :laboratory,
                     :status,
@@ -85,19 +87,21 @@ class CsInventory
         return $stmt->execute([
             ':serial_number' => trim($data['serial_number']),
             ':item_name'     => trim($data['item_name']),
+            ':image_path'    => $data['image_path'] ?? null,
             ':category'      => trim($data['category']),
             ':laboratory'    => 'Crime Scene Laboratory',
             ':status'        => strtolower(trim($data['status']))
         ]);
     }
 
-    // UPDATE ONE PHYSICAL INVENTORY ITEM
+    // Update ONE Crime Scene inventory item
     public function update($data)
     {
         $sql = "UPDATE {$this->table}
                 SET
                     serial_number = :serial_number,
                     item_name = :item_name,
+                    image_path = :image_path,
                     category = :category,
                     laboratory = :laboratory,
                     status = :status
@@ -109,13 +113,14 @@ class CsInventory
             ':id'            => (int) $data['id'],
             ':serial_number' => trim($data['serial_number']),
             ':item_name'     => trim($data['item_name']),
+            ':image_path'    => $data['image_path'] ?? null,
             ':category'      => trim($data['category']),
             ':laboratory'    => 'Crime Scene Laboratory',
             ':status'        => strtolower(trim($data['status']))
         ]);
     }
 
-    // DEACTIVATE INVENTORY ITEM
+    // Deactivate an item without deleting it
     public function deactivate($id)
     {
         $sql = "UPDATE {$this->table}
@@ -129,7 +134,7 @@ class CsInventory
         ]);
     }
 
-    // REACTIVATE INVENTORY ITEM
+    // Reactivate an archived item
     public function activate($id)
     {
         $sql = "UPDATE {$this->table}
@@ -143,14 +148,14 @@ class CsInventory
         ]);
     }
 
-    // GET ACTIVE DAMAGED ITEMS
-    // FOR CRIME SCENE DAMAGE MODULE
+    // Get active damaged items for the Crime Scene Damage module
     public function getDamagedItems()
     {
         $sql = "SELECT
                     id,
                     serial_number,
                     item_name,
+                    image_path,
                     category,
                     laboratory,
                     status

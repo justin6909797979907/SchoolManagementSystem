@@ -1,4 +1,3 @@
-
 <?php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -50,6 +49,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
     <div class="container-fluid px-4">
 
+        <!-- PAGE HEADER -->
         <div class="d-flex justify-content-between align-items-center mb-4">
 
             <div>
@@ -68,6 +68,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
         </div>
 
+        <!-- INACTIVE INVENTORY TABLE -->
         <div class="card mb-4 shadow-sm border-0 border-top border-4 border-secondary">
 
             <div class="card-header">
@@ -89,6 +90,7 @@ if (session_status() === PHP_SESSION_NONE) {
                             <tr>
                                 <th>ID</th>
                                 <th>Serial Number</th>
+                                <th>Image</th>
                                 <th>Item Name</th>
                                 <th>Category</th>
                                 <th>Laboratory</th>
@@ -103,18 +105,61 @@ if (session_status() === PHP_SESSION_NONE) {
 
                                 <?php foreach ($rows as $row): ?>
 
+                                    <?php
+                                    // Inventory Image
+                                    $imagePath = !empty($row['image_path'])
+                                        ? BASE_URL . '/' . ltrim($row['image_path'], '/')
+                                        : BASE_URL . '/assets/images/no-image.png';
+
+                                    $safeImagePath = htmlspecialchars(
+                                        $imagePath,
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    );
+
+                                    $safeItemName = htmlspecialchars(
+                                        $row['item_name'] ?? '',
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    );
+                                    ?>
+
                                     <tr>
 
                                         <td>
-                                            <?= htmlspecialchars((string) $row['id']) ?>
+                                            <?= (int) $row['id'] ?>
                                         </td>
 
                                         <td>
                                             <?= htmlspecialchars($row['serial_number'] ?? '') ?>
                                         </td>
 
+                                        <!-- IMAGE -->
+                                        <td class="text-center">
+
+                                            <a href="<?= $safeImagePath ?>"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                title="Click to view full image">
+
+                                                <img
+                                                    src="<?= $safeImagePath ?>"
+                                                    alt="<?= $safeItemName ?>"
+                                                    class="img-thumbnail inventory-image"
+                                                    style="
+                                                        width: 70px;
+                                                        height: 70px;
+                                                        object-fit: contain;
+                                                        border-radius: 8px;
+                                                        cursor: pointer;
+                                                    "
+                                                    onerror="this.onerror=null; this.src='<?= BASE_URL ?>/assets/images/no-image.png';">
+                                            </a>
+
+                                        </td>
+
                                         <td>
-                                            <?= htmlspecialchars($row['item_name'] ?? '') ?>
+                                            <?= $safeItemName ?>
                                         </td>
 
                                         <td>
@@ -125,35 +170,40 @@ if (session_status() === PHP_SESSION_NONE) {
                                             <?= htmlspecialchars($row['laboratory'] ?? '') ?>
                                         </td>
 
+                                        <!-- CONDITION -->
                                         <td>
+
                                             <?php
-                                            $status = strtolower($row['status'] ?? 'working');
+                                            $status = strtolower($row['status'] ?? '');
 
                                             $statusClasses = [
-                                                'working' => 'success',
-                                                'under maintenance' => 'warning',
-                                                'damage' => 'danger',
-                                                'unavailable' => 'secondary'
+                                                'working' => 'bg-success',
+                                                'under maintenance' => 'bg-warning text-dark',
+                                                'damage' => 'bg-danger',
+                                                'unavailable' => 'bg-secondary'
                                             ];
 
-                                            $badgeClass = $statusClasses[$status] ?? 'secondary';
+                                            $statusClass = $statusClasses[$status] ?? 'bg-secondary';
                                             ?>
 
-                                            <span class="badge bg-<?= $badgeClass ?>">
+                                            <span class="badge <?= $statusClass ?>">
                                                 <?= htmlspecialchars(ucwords($status)) ?>
                                             </span>
+
                                         </td>
 
+                                        <!-- ACTION -->
                                         <td>
 
                                             <div class="dropdown">
 
                                                 <button
-                                                    class="btn btn-secondary btn-sm dropdown-toggle"
+                                                    class="btn btn-sm btn-secondary dropdown-toggle"
                                                     type="button"
                                                     data-bs-toggle="dropdown">
 
                                                     Action
+
                                                 </button>
 
                                                 <ul class="dropdown-menu">
@@ -166,17 +216,24 @@ if (session_status() === PHP_SESSION_NONE) {
 
                                                             <i class="fas fa-eye me-2"></i>
                                                             View
+
                                                         </a>
+                                                    </li>
+
+                                                    <li>
+                                                        <hr class="dropdown-divider">
                                                     </li>
 
                                                     <!-- RESTORE -->
                                                     <li>
-                                                        <a href="<?= BASE_URL ?>/crime-scene-inventory/activate/<?= (int) $row['id'] ?>"
+                                                        <a
                                                             class="dropdown-item text-success"
+                                                            href="<?= BASE_URL ?>/crime-scene-inventory/activate/<?= (int) $row['id'] ?>"
                                                             onclick="return confirm('Are you sure you want to restore this item?');">
 
-                                                            <i class="fas fa-undo me-2"></i>
+                                                            <i class="fas fa-check-circle me-2"></i>
                                                             Restore
+
                                                         </a>
                                                     </li>
 
@@ -203,12 +260,25 @@ if (session_status() === PHP_SESSION_NONE) {
         </div>
 
     </div>
+
 </main>
 
-<!-- View Inventory Modal -->
+<!-- IMAGE HOVER EFFECT -->
+<style>
+    .inventory-image {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .inventory-image:hover {
+        transform: scale(1.08);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+</style>
+
+<!-- CRIME SCENE VIEW INVENTORY MODAL -->
 <?php require __DIR__ . '/csViewInventoryModal.php'; ?>
 
-<!-- DataTables -->
+<!-- DATATABLES -->
 <script>
     $(document).ready(function() {
 
@@ -222,8 +292,9 @@ if (session_status() === PHP_SESSION_NONE) {
             order: [
                 [0, 'desc']
             ],
+            responsive: true,
             columnDefs: [{
-                targets: 6,
+                targets: 7,
                 orderable: false,
                 searchable: false
             }],
@@ -236,13 +307,12 @@ if (session_status() === PHP_SESSION_NONE) {
     });
 </script>
 
-<script src="<?= BASE_URL ?>/js/csInventory.js"></script>
-
-<!-- Base URL and JavaScript -->
+<!-- BASE URL -->
 <script>
     const BASE_URL = "<?= BASE_URL ?>";
 </script>
 
-
+<!-- CRIME SCENE INVENTORY JAVASCRIPT -->
+<script src="<?= BASE_URL ?>/js/csInventory.js"></script>
 
 <?php include __DIR__ . '/../../../includes/footer.php'; ?>

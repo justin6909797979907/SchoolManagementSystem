@@ -23,99 +23,256 @@ const dismissToast = (toast) => {
 
 document.querySelectorAll(".custom-toast").forEach(dismissToast);
 
-// EDIT CRIME SCENE INVENTORY
-document.addEventListener("click", function (e) {
-  const btn = e.target.closest(".editBtn");
+// IMAGE PREVIEW
+function setupImagePreview(inputId, previewId) {
+  const imageInput = document.getElementById(inputId);
+  const imagePreview = document.getElementById(previewId);
 
-  if (!btn) return;
+  if (!imageInput || !imagePreview) return;
 
-  e.preventDefault();
+  imageInput.addEventListener("change", function () {
+    const file = this.files[0];
 
-  const id = btn.dataset.id;
+    if (!file) {
+      imagePreview.src = "";
+      imagePreview.classList.add("d-none");
+      return;
+    }
 
-  fetch(`${BASE_URL}/crime-scene-inventory/view/${id}`)
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error("Failed to retrieve inventory details.");
-      }
+    // Allowed image formats
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
-      return response.json();
-    })
-    .then((data) => {
-      console.log(data);
+    if (!allowedTypes.includes(file.type)) {
+      alert("Only JPG, PNG, and WEBP images are allowed.");
 
-      document.getElementById("edit_id").value = data.id ?? "";
-      document.getElementById("edit_serial_number").value =
-        data.serial_number ?? "";
-      document.getElementById("edit_item_name").value = data.item_name ?? "";
-      document.getElementById("edit_category").value = data.category ?? "";
-      document.getElementById("edit_laboratory").value =
-        data.laboratory ?? "Crime Scene Laboratory";
-      document.getElementById("edit_status").value = data.status ?? "";
+      this.value = "";
+      imagePreview.src = "";
+      imagePreview.classList.add("d-none");
 
-      const editModal = bootstrap.Modal.getOrCreateInstance(
-        document.getElementById("csEditInventoryModal"),
-      );
+      return;
+    }
 
-      editModal.show();
-    })
-    .catch((error) => {
-      console.error("Edit Error:", error);
-      alert("Unable to load inventory details. Please try again.");
-    });
+    // Maximum 5MB
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image size must not exceed 5MB.");
+
+      this.value = "";
+      imagePreview.src = "";
+      imagePreview.classList.add("d-none");
+
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (e) {
+      imagePreview.src = e.target.result;
+      imagePreview.classList.remove("d-none");
+    };
+
+    reader.onerror = function () {
+      alert("Unable to preview the selected image.");
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+// INITIALIZE IMAGE PREVIEW
+
+document.addEventListener("DOMContentLoaded", function () {
+  // ADD INVENTORY IMAGE PREVIEW
+  setupImagePreview("item_image", "imagePreview");
+
+  // EDIT INVENTORY IMAGE PREVIEW
+  setupImagePreview("edit_item_image", "edit_item_image_preview");
 });
 
-// VIEW CRIME SCENE INVENTORY
+// EDIT AND VIEW CRIME SCENE INVENTORY
+
 document.addEventListener("click", function (e) {
-  const btn = e.target.closest(".viewBtn");
+  // EDIT INVENTORY ITEM
 
-  if (!btn) return;
+  const editBtn = e.target.closest(".editBtn");
 
-  e.preventDefault();
+  if (editBtn) {
+    e.preventDefault();
 
-  const id = btn.dataset.id;
+    const id = editBtn.dataset.id;
 
-  fetch(`${BASE_URL}/crime-scene-inventory/view/${id}`)
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error("Failed to retrieve inventory details.");
-      }
+    fetch(`${BASE_URL}/crime-scene-inventory/view/${id}`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch inventory item.");
+        }
 
-      return response.json();
-    })
-    .then((data) => {
-      document.getElementById("view_id").value = data.id ?? "";
-      document.getElementById("view_serial_number").value =
-        data.serial_number ?? "";
-      document.getElementById("view_item_name").value = data.item_name ?? "";
-      document.getElementById("view_category").value = data.category ?? "";
-      document.getElementById("view_laboratory").value =
-        data.laboratory ?? "Crime Scene Laboratory";
-      document.getElementById("view_status").value = data.status ?? "";
+        return response.json();
+      })
+      .then((data) => {
+        if (!data || !data.id) {
+          throw new Error("Inventory item not found.");
+        }
 
-      const viewModal = bootstrap.Modal.getOrCreateInstance(
-        document.getElementById("csViewInventoryModal"),
-      );
+        document.getElementById("edit_id").value = data.id;
 
-      viewModal.show();
-    })
-    .catch((error) => {
-      console.error("View Error:", error);
-      alert("Unable to load inventory details. Please try again.");
-    });
-});
+        document.getElementById("edit_serial_number").value =
+          data.serial_number ?? "";
 
-// DELETE CRIME SCENE INVENTORY
-document.addEventListener("click", function (e) {
-  const btn = e.target.closest(".deleteBtn");
+        document.getElementById("edit_item_name").value = data.item_name ?? "";
 
-  if (!btn) return;
+        document.getElementById("edit_category").value = data.category ?? "";
 
-  e.preventDefault();
+        document.getElementById("edit_laboratory").value =
+          data.laboratory ?? "Crime Scene Laboratory";
 
-  const id = btn.dataset.id;
+        document.getElementById("edit_status").value = data.status ?? "working";
 
-  if (confirm("Are you sure you want to delete this inventory item?")) {
-    window.location.href = `${BASE_URL}/crime-scene-inventory/delete/${id}`;
+        // DISPLAY CURRENT INVENTORY IMAGE
+
+        const editImagePreview = document.getElementById(
+          "edit_item_image_preview",
+        );
+
+        const editImageInput = document.getElementById("edit_item_image");
+
+        if (editImageInput) {
+          editImageInput.value = "";
+        }
+
+        const defaultImage = `${BASE_URL}/assets/images/no-image.png`;
+
+        if (editImagePreview) {
+          editImagePreview.src = data.image_path
+            ? `${BASE_URL}/${data.image_path.replace(/^\/+/, "")}`
+            : defaultImage;
+
+          editImagePreview.classList.remove("d-none");
+
+          editImagePreview.onerror = function () {
+            this.onerror = null;
+            this.src = defaultImage;
+          };
+        }
+
+        // SHOW EDIT MODAL
+
+        const modalElement = document.getElementById("csEditInventoryModal");
+
+        bootstrap.Modal.getOrCreateInstance(modalElement).show();
+      })
+      .catch((error) => {
+        console.error("Edit Error:", error);
+
+        alert("Unable to load the inventory item. Please try again.");
+      });
+
+    return;
+  }
+
+  // VIEW INVENTORY ITEM
+  const viewBtn = e.target.closest(".viewBtn");
+
+  if (viewBtn) {
+    e.preventDefault();
+
+    const id = viewBtn.dataset.id;
+
+    fetch(`${BASE_URL}/crime-scene-inventory/view/${id}`)
+      .then(async (response) => {
+        const responseText = await response.text();
+
+        console.log("HTTP Status:", response.status);
+        console.log("Server Response:", responseText);
+
+        if (!response.ok) {
+          throw new Error(`HTTP Error: ${response.status}`);
+        }
+
+        try {
+          return JSON.parse(responseText);
+        } catch (error) {
+          console.error("Invalid JSON:", responseText);
+
+          throw new Error("Server did not return valid JSON.");
+        }
+      })
+      .then((data) => {
+        console.log("Crime Scene Inventory Data:", data);
+
+        if (!data || !data.id) {
+          throw new Error("Inventory item not found.");
+        }
+
+        document.getElementById("view_id").value = data.id ?? "";
+
+        document.getElementById("view_serial_number").value =
+          data.serial_number ?? "";
+
+        document.getElementById("view_item_name").value = data.item_name ?? "";
+
+        document.getElementById("view_category").value = data.category ?? "";
+
+        document.getElementById("view_laboratory").value =
+          data.laboratory ?? "";
+
+        document.getElementById("view_status").value = data.status ?? "";
+
+        // DISPLAY INVENTORY IMAGE
+
+        const defaultImage = `${BASE_URL}/assets/images/no-image.png`;
+
+        const imageUrl = data.image_path
+          ? `${BASE_URL}/${data.image_path.replace(/^\/+/, "")}`
+          : defaultImage;
+
+        const viewImage = document.getElementById("view_item_image");
+
+        const viewImageLink = document.getElementById("view_item_image_link");
+
+        if (viewImage && viewImageLink) {
+          viewImage.src = imageUrl;
+
+          viewImageLink.href = imageUrl;
+
+          viewImage.onerror = function () {
+            this.onerror = null;
+
+            this.src = defaultImage;
+
+            viewImageLink.href = defaultImage;
+          };
+        }
+
+        // SHOW VIEW MODAL
+
+        const modalElement = document.getElementById("csViewInventoryModal");
+
+        bootstrap.Modal.getOrCreateInstance(modalElement).show();
+      })
+      .catch((error) => {
+        console.error("View Inventory Error:", error);
+
+        alert("Unable to load inventory: " + error.message);
+      });
+
+    return;
+  }
+
+  // =================================================
+  // DEACTIVATE / ARCHIVE INVENTORY ITEM
+  // =================================================
+
+  const deactivateBtn = e.target.closest(".deactivateBtn");
+
+  if (deactivateBtn) {
+    e.preventDefault();
+
+    const id = deactivateBtn.dataset.id;
+
+    if (confirm("Are you sure you want to deactivate this inventory item?")) {
+      window.location.href = `${BASE_URL}/crime-scene-inventory/deactivate/${id}`;
+    }
+
+    return;
   }
 });
